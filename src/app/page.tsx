@@ -1,5 +1,5 @@
 import React from "react";
-import { Calendar, CheckCircle2, Compass, Layers } from "lucide-react";
+import { Calendar, Compass, Layers } from "lucide-react";
 import { getAuthenticatedRespondent } from "@/lib/respondent-auth";
 import { ParticipantEntryForm } from "@/components/entry/ParticipantEntryForm";
 
@@ -91,15 +91,6 @@ export default async function HomePage() {
                 </span>
                 <span className="font-mono font-bold text-charcoal-900">
                   20 Questions · Single Page
-                </span>
-              </div>
-              <div className="py-3.5 px-1 flex items-center justify-between gap-4 text-xs sm:text-sm">
-                <span className="inline-flex items-center gap-2 text-charcoal-500 font-medium">
-                  <CheckCircle2 className="h-4 w-4 text-primary" />
-                  Completion
-                </span>
-                <span className="font-mono font-bold text-charcoal-900">
-                  Instant Receipt &amp; Citations
                 </span>
               </div>
             </div>
