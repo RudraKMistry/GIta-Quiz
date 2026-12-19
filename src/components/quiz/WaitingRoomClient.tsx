@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, Clock, Sparkles } from "lucide-react";
+import { ArrowLeft, Clock } from "lucide-react";
 import krishnaUpdesh from "@/assets/krishna-updesh.jpg";
 
 interface WaitingRoomClientProps {
@@ -25,7 +25,6 @@ export function WaitingRoomClient({
   participantName,
   windowStartMs,
   serverNowMs,
-  allowPreview,
 }: WaitingRoomClientProps) {
   const router = useRouter();
   const mountedAtRef = useRef<number>(Date.now());
@@ -54,31 +53,31 @@ export function WaitingRoomClient({
   }, [windowStartMs, serverNowMs, router]);
 
   return (
-    <main className="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 pb-14 pt-3">
-      <div className="vibe-card rounded-3xl overflow-hidden text-center">
+    <main className="flex-1 max-w-3xl w-full mx-auto px-3 sm:px-6 pb-12 pt-2 sm:pt-3">
+      <div className="vibe-card rounded-2xl sm:rounded-3xl overflow-hidden text-center">
         <img
           src={krishnaUpdesh.src}
           alt="Kurukshetra Geeta Updesh"
-          className="w-full h-56 sm:h-64 object-cover"
+          className="w-full h-44 sm:h-64 object-cover"
         />
 
-        <div className="p-6 sm:p-10 space-y-6">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-terracotta-soft border border-border text-xs font-bold uppercase tracking-widest text-primary">
+        <div className="p-5 sm:p-10 space-y-5 sm:space-y-6">
+          <div className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-full bg-terracotta-soft border border-border text-[11px] sm:text-xs font-bold uppercase tracking-widest text-primary">
             <Clock className="h-3.5 w-3.5" />
             <span>Sacred Waiting Pavilion · Starts at 10:00 AM IST</span>
           </div>
 
           <div className="space-y-2.5">
-            <h1 className="font-serif text-2xl sm:text-3xl font-extrabold text-charcoal-900">
+            <h1 className="font-serif text-xl sm:text-3xl font-extrabold text-charcoal-900 leading-snug">
               Welcome, {participantName} — Quiz Starts Automatically at 10:00 AM
             </h1>
-            <p className="text-sm sm:text-base text-charcoal-700 max-w-xl mx-auto leading-relaxed">
+            <p className="text-xs sm:text-base text-charcoal-700 max-w-xl mx-auto leading-relaxed">
               Your registration is complete. Please stay on this page—as soon as the clock reaches{" "}
-              <strong>10:00 AM IST on 20 December 2026</strong>, your 15-minute quiz with 20 randomized questions will open automatically.
+              <strong>10:00 AM IST on 20 December 2026</strong>, your 15-minute quiz with 20 questions will open automatically.
             </p>
           </div>
 
-          <div className="inline-block px-8 py-4 rounded-2xl border-2 border-[#E2A134] bg-[#240D07] text-[#FFE49E] shadow-lg">
+          <div className="inline-block px-7 sm:px-8 py-3.5 sm:py-4 rounded-2xl border-2 border-[#E2A134] bg-[#240D07] text-[#FFE49E] shadow-lg">
             <span className="font-mono text-3xl sm:text-4xl font-extrabold tabular-nums">
               {formatCountdown(remainingMs)}
             </span>
@@ -87,21 +86,21 @@ export function WaitingRoomClient({
             </span>
           </div>
 
-          <div className="grid grid-cols-3 gap-2.5 max-w-lg mx-auto text-xs pt-1">
-            <div className="rounded-xl p-2.5 border border-border bg-terracotta-soft">
-              <span className="block text-[10px] font-bold uppercase text-charcoal-500">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 max-w-lg mx-auto text-xs pt-1">
+            <div className="rounded-xl px-3.5 py-2.5 sm:p-2.5 border border-border bg-terracotta-soft flex items-center justify-between sm:block">
+              <span className="text-[10px] font-bold uppercase text-charcoal-500 sm:block">
                 Time Limit
               </span>
               <span className="font-bold text-primary">15 Minutes</span>
             </div>
-            <div className="rounded-xl p-2.5 border border-border bg-terracotta-soft">
-              <span className="block text-[10px] font-bold uppercase text-charcoal-500">
+            <div className="rounded-xl px-3.5 py-2.5 sm:p-2.5 border border-border bg-terracotta-soft flex items-center justify-between sm:block">
+              <span className="text-[10px] font-bold uppercase text-charcoal-500 sm:block">
                 Questions
               </span>
-              <span className="font-bold text-charcoal-900">20 Random</span>
+              <span className="font-bold text-charcoal-900">20 Questions</span>
             </div>
-            <div className="rounded-xl p-2.5 border border-border bg-terracotta-soft">
-              <span className="block text-[10px] font-bold uppercase text-charcoal-500">
+            <div className="rounded-xl px-3.5 py-2.5 sm:p-2.5 border border-border bg-terracotta-soft flex items-center justify-between sm:block">
+              <span className="text-[10px] font-bold uppercase text-charcoal-500 sm:block">
                 Closes At
               </span>
               <span className="font-bold text-charcoal-900">4:00 PM IST</span>
@@ -111,22 +110,11 @@ export function WaitingRoomClient({
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
             <Link
               href="/"
-              className="btn-brass px-5 py-2.5 text-sm font-semibold"
+              className="btn-brass px-5 py-2.5 text-xs sm:text-sm font-semibold"
             >
               <ArrowLeft className="h-4 w-4" />
               <span>Edit Participant Details</span>
             </Link>
-
-            {allowPreview && (
-              <Link
-                href="/quiz?preview=open"
-                className="btn-uthsav px-6 py-2.5 text-sm font-bold"
-              >
-                <Sparkles className="h-4 w-4" />
-                <span>Preview Live Quiz Now</span>
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            )}
           </div>
         </div>
       </div>

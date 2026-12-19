@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { ArrowLeft, CalendarClock, Clock, Sparkles } from "lucide-react";
+import { ArrowLeft, CalendarClock, Clock } from "lucide-react";
 import gitaGranth from "@/assets/gita-granth.jpg";
 
 interface ClosedSorryViewProps {
@@ -12,7 +12,6 @@ interface ClosedSorryViewProps {
 export function ClosedSorryView({
   participantName,
   reason = "closed",
-  allowPreview = false,
 }: ClosedSorryViewProps) {
   const isTimeout = reason === "timeout";
 
@@ -69,13 +68,6 @@ export function ClosedSorryView({
               <ArrowLeft className="h-4 w-4" />
               <span>Return to Homepage</span>
             </Link>
-
-            {allowPreview && !isTimeout && (
-              <Link href="/quiz?preview=open" className="btn-uthsav px-6 py-2.5 text-xs sm:text-sm font-bold">
-                <Sparkles className="h-4 w-4" />
-                <span>Admin/Dev Preview Quiz</span>
-              </Link>
-            )}
           </div>
         </div>
       </div>
