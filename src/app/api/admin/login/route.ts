@@ -51,7 +51,18 @@ export async function POST(request: NextRequest) {
     }
 
     const validSecret = getAdminSecret().trim();
-    if (!validSecret || !safeCompareSecrets(parsed.data.secret.trim(), validSecret)) {
+    if (!validSecret) {
+      return NextResponse.json(
+        {
+          error:
+            "ADMIN_SECRET is not set on the server. Add ADMIN_SECRET (all uppercase) in Environment Variables and redeploy.",
+          code: "CONFIG_MISSING",
+        },
+        { status: 500 }
+      );
+    }
+
+    if (!safeCompareSecrets(parsed.data.secret.trim(), validSecret)) {
       return NextResponse.json(
         { error: "Invalid administrative credentials.", code: "UNAUTHORIZED" },
         { status: 401 }

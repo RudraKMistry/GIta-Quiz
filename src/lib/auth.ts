@@ -17,7 +17,15 @@ export interface AdminSession {
 }
 
 export function getAdminSecret(): string {
-  return process.env.ADMIN_SECRET || "";
+  const raw = (process.env.ADMIN_SECRET || "").trim();
+  if (
+    raw.length >= 2 &&
+    ((raw.startsWith('"') && raw.endsWith('"')) ||
+      (raw.startsWith("'") && raw.endsWith("'")))
+  ) {
+    return raw.slice(1, -1).trim();
+  }
+  return raw;
 }
 
 /**
