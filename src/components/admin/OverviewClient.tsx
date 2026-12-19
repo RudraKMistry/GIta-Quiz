@@ -154,8 +154,8 @@ export function OverviewClient({ rows }: { rows: AdminResultRow[] }) {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs text-[#334155]">
-              <thead className="bg-[#F7F8FA] border-b border-[#DCE3EA] font-mono uppercase text-[10px] text-[#475569]">
+            <table className="w-full text-left text-xs text-[#4A2A1B]">
+              <thead className="bg-[#FFF8EA] border-b border-[#E0B263] font-mono uppercase text-[10px] text-[#6A3F29]">
                 <tr>
                   <th className="px-4 py-3 font-semibold">#</th>
                   <th className="px-4 py-3 font-semibold">Name</th>
@@ -170,13 +170,15 @@ export function OverviewClient({ rows }: { rows: AdminResultRow[] }) {
                   <th className="px-4 py-3 font-semibold">Submitted</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#DCE3EA]">
-                {filtered.map((row, idx) => (
-                  <tr key={row.id} className="hover:bg-[#F7F8FA] transition-colors">
-                    <td className="px-4 py-3 font-mono text-[#64748B]">
+              <tbody className="divide-y divide-[#EFE0C4]">
+                {filtered.map((row, idx) => {
+                  const certEligible = isCertificateEligible(row.percentage, row.college);
+                  return (
+                  <tr key={row.id} className="hover:bg-[#FFF9ED] transition-colors">
+                    <td className="px-4 py-3 font-mono text-[#6A3F29]">
                       {idx + 1}
                     </td>
-                    <td className="px-4 py-3 font-semibold text-[#0F172A] whitespace-nowrap">
+                    <td className="px-4 py-3 font-semibold text-[#2B130B] whitespace-nowrap">
                       {row.name}
                     </td>
                     <td className="px-4 py-3 font-mono whitespace-nowrap">
@@ -199,28 +201,37 @@ export function OverviewClient({ rows }: { rows: AdminResultRow[] }) {
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap">
                       {row.marks !== null ? (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#FCECE4] text-[#82180E] font-mono font-bold">
-                          <span>
-                            {row.marks}/{row.totalQuestions ?? 20}
+                        <div className="inline-flex items-center gap-1.5">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#FCECE4] text-[#82180E] font-mono font-bold">
+                            <span>
+                              {row.marks}/{row.totalQuestions ?? 20}
+                            </span>
+                            {row.percentage !== null && (
+                              <span className="text-[10px] opacity-80">
+                                ({row.percentage}%)
+                              </span>
+                            )}
                           </span>
-                          {row.percentage !== null && (
-                            <span className="text-[10px] opacity-80">
-                              ({row.percentage}%)
+                          {certEligible && (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#D1FAE5] text-[#047857] text-[10px] font-bold">
+                              <Award className="h-3 w-3" />
+                              <span>Cert</span>
                             </span>
                           )}
-                        </span>
+                        </div>
                       ) : (
                         "—"
                       )}
                     </td>
-                    <td className="px-4 py-3 font-mono whitespace-nowrap text-[#475569]">
+                    <td className="px-4 py-3 font-mono whitespace-nowrap text-[#6A3F29]">
                       {formatDuration(row.completionSec)}
                     </td>
-                    <td className="px-4 py-3 font-mono whitespace-nowrap text-[#64748B]">
+                    <td className="px-4 py-3 font-mono whitespace-nowrap text-[#6A3F29]">
                       {formatTimestamp(row.createdAt)}
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>

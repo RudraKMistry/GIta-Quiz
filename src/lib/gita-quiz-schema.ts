@@ -846,6 +846,34 @@ export function resolveSchemaForAnswers(
 }
 
 /**
+ * Strips answer keys and verse citations from a quiz schema before sending it
+ * to the browser so participants cannot inspect correct answers in DOM/network payloads.
+ */
+export function sanitizeSchemaForClient(
+  schema: SurveySchemaDefinition
+): SurveySchemaDefinition {
+  if (schema.testType !== "gita_quiz") {
+    return schema;
+  }
+
+  return {
+    ...schema,
+    steps: schema.steps.map((step) => ({
+      ...step,
+      questions: step.questions.map((q) => {
+        const {
+          correctOptionId: _correct,
+          explanation: _explanation,
+          verseRef: _verse,
+          ...publicQuestion
+        } = q;
+        return publicQuestion;
+      }),
+    })),
+  };
+}
+
+/**
  * Parses a campaign's stored schemaJson and upgrades stale Gita quiz schemas
  * automatically if the canonical bank has newer questions.
  */

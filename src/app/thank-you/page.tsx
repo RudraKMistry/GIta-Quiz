@@ -12,6 +12,7 @@ import {
 import { isCertificateEligible, isVgecCollege } from "@/lib/certificate";
 import { calculatePsychometrics } from "@/lib/scoring";
 import { FestivalHeader } from "@/components/layout/FestivalHeader";
+import { FestivalFooter } from "@/components/layout/FestivalFooter";
 import { KendraVargCard } from "@/components/quiz/KendraVargCard";
 import { GitaScoreChart } from "@/components/survey/GitaScoreChart";
 import krishnaUpdesh from "@/assets/krishna-updesh.jpg";
@@ -215,6 +216,7 @@ export default async function ThankYouPage({ searchParams }: ThankYouPageProps) 
           </Link>
         </div>
       </main>
+      <FestivalFooter />
     </div>
   );
 }

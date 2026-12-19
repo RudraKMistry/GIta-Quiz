@@ -52,18 +52,6 @@ export function ParticipantEntryForm({ initialValues }: ParticipantEntryFormProp
     if (formError) setFormError(null);
   };
 
-  const fillDummyDetails = () => {
-    setName("Arjuna Pandava (Test)");
-    setNumber("9999900001");
-    setEmail("test@gitadarshan.dev");
-    setAddress("Hostel Block A, Kurukshetra Campus");
-    setCollege("Indraprastha Institute of Technology");
-    setSem("5th Sem");
-    setBranch("Computer Science");
-    setFieldErrors({});
-    setFormError(null);
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isSubmitting) return;
@@ -151,15 +139,6 @@ export function ParticipantEntryForm({ initialValues }: ParticipantEntryFormProp
           </h2>
         </div>
         <div className="flex items-center gap-2">
-          {process.env.NODE_ENV !== "production" && (
-            <button
-              type="button"
-              onClick={fillDummyDetails}
-              className="btn-brass px-2.5 py-1 text-[11px] font-bold"
-            >
-              Fill Test Account
-            </button>
-          )}
           <span className="px-2.5 sm:px-3 py-1 rounded-full bg-primary-soft border border-primary/25 text-[11px] sm:text-xs font-bold text-primary">
             Single Attempt
           </span>

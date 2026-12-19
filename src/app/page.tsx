@@ -4,6 +4,7 @@ import {
   type AuthenticatedRespondent,
 } from "@/lib/respondent-auth";
 import { FestivalHeader } from "@/components/layout/FestivalHeader";
+import { FestivalFooter } from "@/components/layout/FestivalFooter";
 import { ParticipantEntryForm } from "@/components/entry/ParticipantEntryForm";
 import krishnaUpdesh from "@/assets/krishna-updesh.jpg";
 import gitaGranth from "@/assets/gita-granth.jpg";
@@ -142,6 +143,7 @@ export default async function HomePage() {
           </section>
         </div>
       </main>
+      <FestivalFooter />
     </div>
   );
 }

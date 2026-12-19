@@ -388,7 +388,13 @@ export function WizardContainer({
       const latestAnswers = timedOutSubmission ? answersRef.current : answers;
       const now = Date.now();
       const completionSec = Math.max(1, Math.round((now - startedAtMs) / 1000));
-      const calculatedPsychometrics = calculatePsychometrics(schema, latestAnswers);
+      const hasClientAnswerKeys = steps.some((s) =>
+        s.questions.some((q) => Boolean(q.correctOptionId))
+      );
+      const calculatedPsychometrics =
+        schema.testType === "gita_quiz" && !hasClientAnswerKeys
+          ? null
+          : calculatePsychometrics(schema, latestAnswers);
 
       const durationsSource = accumulatedDurationsMs ?? stepDurationsMs;
       const stepDurations: Record<string, number> = {};

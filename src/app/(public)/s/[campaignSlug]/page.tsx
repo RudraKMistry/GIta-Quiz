@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { isAuthenticatedAdmin } from "@/lib/auth";
@@ -6,22 +7,23 @@ import { db } from "@/lib/db";
 import { WaitingRoomClient } from "@/components/quiz/WaitingRoomClient";
 import { ClosedSorryView } from "@/components/quiz/ClosedSorryView";
 import { FestivalHeader } from "@/components/layout/FestivalHeader";
+import { FestivalFooter } from "@/components/layout/FestivalFooter";
 import { WizardContainer } from "@/components/survey/WizardContainer";
 import {
+  computeRemainingQuizSeconds,
   getQuizWindowPhase,
   isQuizPreviewAllowed,
+  QUIZ_TIMER_COOKIE_NAME,
   QUIZ_WINDOW_START_MS,
+  verifyQuizTimerToken,
 } from "@/lib/quiz-timing";
-import { ProfileHeaderButton } from "@/components/profile/ProfileHeaderButton";
-import { SurveySchemaDefinition } from "@/types/survey";
 import {
-  GITA_QUIZ_SCHEMA,
   GITA_QUIZ_SLUG,
   resolveCampaignQuizSchema,
+  sanitizeSchemaForClient,
   selectQuizSchemaForParticipant,
 } from "@/lib/gita-quiz-schema";
 import { getAuthenticatedRespondent, serializeClientProfile } from "@/lib/respondent-auth";
-import { DEFAULT_TC_VERSION } from "@/lib/terms";
 import { ArrowLeft, AlertCircle, Archive, Compass } from "lucide-react";
 
 interface SurveyPageProps {
@@ -184,32 +186,39 @@ export default async function SurveyPage({ params }: SurveyPageProps) {
     `${authUser.id}:${resolvedSlug}`
   );
 
-  return (
-    <div className="min-h-screen bg-canvas py-8 sm:py-10 px-4 sm:px-6 lg:px-8">
-      {/* Top Navigation & Status Bar */}
-      <header className="max-w-2xl mx-auto mb-8 flex flex-wrap items-center justify-between gap-3">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-charcoal-700 hover:text-charcoal-900 transition-colors"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Back to Home
-        </Link>
-        <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-charcoal-500">
-          <ProfileHeaderButton initialProfile={clientProfile} />
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-canvas-subtle border border-border">
-            <span className="h-1.5 w-1.5 rounded-full bg-success animate-pulse" />
-            Open Now
-          </span>
-        </div>
-      </header>
+  const timerCookieVal = cookies().get(QUIZ_TIMER_COOKIE_NAME)?.value;
+  const timerPayload = verifyQuizTimerToken(timerCookieVal, authUser.id);
+  const remainingSec = computeRemainingQuizSeconds(
+    nowMs,
+    timerPayload?.startedAtMs ?? null,
+    phase
+  );
 
-      {/* Dynamic Survey Wizard Container */}
-      <WizardContainer
-        campaignSlug={resolvedSlug}
-        schema={schema}
-        initialProfile={clientProfile}
-      />
+  if (timerPayload && remainingSec <= 0) {
+    return (
+      <div className="min-h-screen flex flex-col">
+        <FestivalHeader subtitle="15-Minute Limit Exceeded" />
+        <ClosedSorryView
+          participantName={authUser.fullName}
+          reason="timeout"
+          allowPreview={allowPreview}
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen flex flex-col">
+      <FestivalHeader subtitle="Live Quiz · 20 Questions · 15-Minute Limit" />
+      <main className="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 pb-14 pt-2">
+        <WizardContainer
+          campaignSlug={resolvedSlug}
+          schema={sanitizeSchemaForClient(schema)}
+          initialProfile={clientProfile}
+          initialRemainingSec={remainingSec}
+        />
+      </main>
+      <FestivalFooter />
     </div>
   );
 }

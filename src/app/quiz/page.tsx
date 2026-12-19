@@ -9,6 +9,7 @@ import { db } from "@/lib/db";
 import {
   GITA_QUIZ_SLUG,
   resolveCampaignQuizSchema,
+  sanitizeSchemaForClient,
   selectQuizSchemaForParticipant,
 } from "@/lib/gita-quiz-schema";
 import {
@@ -21,6 +22,7 @@ import {
 } from "@/lib/quiz-timing";
 import { getAuthenticatedRespondent, serializeClientProfile } from "@/lib/respondent-auth";
 import { FestivalHeader } from "@/components/layout/FestivalHeader";
+import { FestivalFooter } from "@/components/layout/FestivalFooter";
 import { WaitingRoomClient } from "@/components/quiz/WaitingRoomClient";
 import { ClosedSorryView } from "@/components/quiz/ClosedSorryView";
 import { WizardContainer } from "@/components/survey/WizardContainer";
@@ -74,6 +76,7 @@ export default async function QuizPage({ searchParams }: QuizPageProps) {
           serverNowMs={nowMs}
           allowPreview={allowPreview}
         />
+        <FestivalFooter />
       </div>
     );
   }
@@ -86,6 +89,7 @@ export default async function QuizPage({ searchParams }: QuizPageProps) {
           participantName={authUser.fullName}
           allowPreview={allowPreview}
         />
+        <FestivalFooter />
       </div>
     );
   }
@@ -119,6 +123,7 @@ export default async function QuizPage({ searchParams }: QuizPageProps) {
           reason="timeout"
           allowPreview={allowPreview}
         />
+        <FestivalFooter />
       </div>
     );
   }
@@ -157,13 +162,14 @@ export default async function QuizPage({ searchParams }: QuizPageProps) {
 
         <WizardContainer
           campaignSlug={GITA_QUIZ_SLUG}
-          schema={schema}
+          schema={sanitizeSchemaForClient(schema)}
           initialProfile={clientProfile}
           redirectToThankYou={true}
           initialRemainingSec={remainingSec}
           previewMode={allowPreview ? rawPreview : undefined}
         />
       </main>
+      <FestivalFooter />
     </div>
   );
 }

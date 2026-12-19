@@ -1,19 +1,11 @@
-import crypto from "crypto";
 import { PrismaClient } from "@prisma/client";
-import {
-  GITA_QUIZ_SCHEMA,
-  GITA_QUIZ_SLUG,
-  selectQuizSchemaForParticipant,
-} from "../src/lib/gita-quiz-schema.ts";
-import { calculatePsychometrics } from "../src/lib/scoring.ts";
+import { GITA_QUIZ_SCHEMA, GITA_QUIZ_SLUG } from "../src/lib/gita-quiz-schema.ts";
 import { DEFAULT_TC_VERSION, DEFAULT_TERMS_AND_CONDITIONS } from "../src/lib/terms.ts";
 
 const prisma = new PrismaClient();
 
-const DUMMY_TEST_EMAIL = "test@gitadarshan.dev";
-
 async function main() {
-  console.log("Seeding GitaDarshan — Shrimad Bhagavad Gita Quiz...");
+  console.log("Seeding Gita Jayanti 2026 Quiz...");
 
   // Ensure this site showcases ONLY this single active quiz
   await prisma.campaign.updateMany({
@@ -47,117 +39,37 @@ async function main() {
     },
   });
 
-  // Seed 1 idempotent Dummy Participant Account for Testing (/admin & /quiz)
-  const dummyProfile = await prisma.respondentProfile.upsert({
-    where: { email: DUMMY_TEST_EMAIL },
-    update: {
-      fullName: "Arjuna Pandava (Test)",
-      firstName: "Arjuna",
-      lastName: "Pandava",
-      phoneNumber: "9999900001",
-      address: "Hostel Block A, Kurukshetra Campus",
-      college: "Indraprastha Institute of Technology",
-      semester: "5th Sem",
-      branch: "Computer Science",
-      adminTags: JSON.stringify(["test-account"]),
+  // Remove any previously seeded dummy test accounts/responses
+  const dummyProfiles = await prisma.respondentProfile.findMany({
+    where: {
+      OR: [
+        { email: "test@gitadarshan.dev" },
+        { fullName: "Arjuna Pandava (Test)" },
+        { adminTags: { contains: "test-account" } },
+      ],
     },
-    create: {
-      profileToken: crypto.randomUUID(),
-      firstName: "Arjuna",
-      middleName: "",
-      lastName: "Pandava",
-      fullName: "Arjuna Pandava (Test)",
-      phoneNumber: "9999900001",
-      email: DUMMY_TEST_EMAIL,
-      address: "Hostel Block A, Kurukshetra Campus",
-      college: "Indraprastha Institute of Technology",
-      semester: "5th Sem",
-      branch: "Computer Science",
-      birthDate: "",
-      gender: "",
-      passwordHash: "",
-      tosAccepted: true,
-      tosVersion: "none",
-      tosChecksum: "",
-      tosIpHash: "seed-dummy-ip-hash",
-      tosUserAgent: "SeedScript/1.0",
-      adminTags: JSON.stringify(["test-account"]),
-      isVerified: true,
-    },
+    select: { id: true },
   });
 
-  const existingDummyResponses = await prisma.response.count({
-    where: { profileId: dummyProfile.id, campaignId: campaign.id },
-  });
-
-  if (existingDummyResponses === 0) {
-    const activeSchema = selectQuizSchemaForParticipant(
-      GITA_QUIZ_SCHEMA,
-      `${dummyProfile.id}:${GITA_QUIZ_SLUG}`
-    );
-    const assignedQuestionIds = activeSchema.steps.flatMap((s) =>
-      s.questions.map((q) => q.id)
-    );
-    const sampleAnswers: Record<string, string> = {};
-    activeSchema.steps.forEach((step) => {
-      step.questions.forEach((q, qIdx) => {
-        if (q.correctOptionId) {
-          // Answer most correctly, and pick a realistic alternate on one item
-          sampleAnswers[q.id] =
-            qIdx === 2 && q.options?.[0] ? q.options[0].id : q.correctOptionId;
-        }
+  if (dummyProfiles.length > 0) {
+    const dummyIds = dummyProfiles.map((d) => d.id);
+    const dummyResponses = await prisma.response.findMany({
+      where: {
+        OR: [{ profileId: { in: dummyIds } }, { respondentRef: "RESP-TEST0001" }],
+      },
+      select: { id: true },
+    });
+    const dummyRespIds = dummyResponses.map((r) => r.id);
+    if (dummyRespIds.length > 0) {
+      await prisma.consentLog.deleteMany({
+        where: { responseId: { in: dummyRespIds } },
       });
-    });
-
-    const psychometrics = calculatePsychometrics(activeSchema, sampleAnswers);
-    const answerLogs = activeSchema.steps.flatMap((step) =>
-      step.questions.map((q) => {
-        const val = sampleAnswers[q.id];
-        const opt = q.options?.find((o) => o.id === val);
-        return {
-          stepId: step.id,
-          stepTitle: step.title,
-          questionId: q.id,
-          questionTitle: q.title,
-          questionType: q.type,
-          traitKey: q.traitKey,
-          selectedValue: val ?? null,
-          selectedLabel: opt ? opt.label : String(val ?? "No answer"),
-          isCorrect: q.correctOptionId ? val === q.correctOptionId : undefined,
-        };
-      })
-    );
-    const payload = psychometrics
-      ? {
-          ...sampleAnswers,
-          _assignedQuestionIds: assignedQuestionIds,
-          _psychometrics: psychometrics,
-        }
-      : { ...sampleAnswers, _assignedQuestionIds: assignedQuestionIds };
-
-    const createdResponse = await prisma.response.create({
-      data: {
-        campaignId: campaign.id,
-        profileId: dummyProfile.id,
-        answersJson: JSON.stringify(payload),
-        answerLogsJson: JSON.stringify(answerLogs),
-        respondentRef: "RESP-TEST0001",
-        completionSec: 145,
-        attemptNumber: 1,
-        ipHash: "seed-dummy-ip-hash",
-        userAgent: "SeedScript/1.0",
-      },
-    });
-
-    await prisma.consentLog.create({
-      data: {
-        campaignId: campaign.id,
-        responseId: createdResponse.id,
-        tcVersion: "none",
-        tcChecksum: "",
-        ipHash: "seed-dummy-ip-hash",
-        userAgent: "SeedScript/1.0",
-      },
+      await prisma.response.deleteMany({
+        where: { id: { in: dummyRespIds } },
+      });
+    }
+    await prisma.respondentProfile.deleteMany({
+      where: { id: { in: dummyIds } },
     });
   }
 
@@ -167,16 +79,13 @@ async function main() {
   );
 
   console.log(
-    `Ready: "${campaign.title}" (/s/${campaign.slug}) with ${GITA_QUIZ_SCHEMA.steps.length} sections and ${questionCount} questions.`
-  );
-  console.log(
-    `Dummy test participant seeded: ${dummyProfile.fullName} <${dummyProfile.email}>`
+    `Ready: "${campaign.title}" (/s/${campaign.slug}) with ${GITA_QUIZ_SCHEMA.steps.length} section and ${questionCount} questions.`
   );
 }
 
 main()
   .catch((e) => {
-    console.error("Failed to seed GitaDarshan quiz:", e);
+    console.error("Failed to seed Gita Jayanti quiz:", e);
     process.exit(1);
   })
   .finally(async () => {
