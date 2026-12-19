@@ -5,18 +5,18 @@
 
 .atelier-admin {
   color-scheme: light;
-  --atelier-bg: #F5F1E8;
-  --atelier-surface: #EBE4D6;
-  --atelier-card: #FAF7F2;
-  --atelier-ink: #201E1B;
-  --atelier-muted: #595247;
-  --atelier-accent: #8C4A32;
-  --atelier-accent-hover: #753C27;
-  --atelier-accent-ink: #FAF7F2;
-  --atelier-ok: #3D5A45;
-  --atelier-warn: #945814;
-  --atelier-alert: #B33F32;
-  --atelier-rule: #D8D0C1;
+  --atelier-bg: #F7F8FA;
+  --atelier-surface: #FFFFFF;
+  --atelier-card: #FFFFFF;
+  --atelier-ink: #0F172A;
+  --atelier-muted: #475569;
+  --atelier-accent: #0F6E6A;
+  --atelier-accent-hover: #0B5552;
+  --atelier-accent-ink: #FFFFFF;
+  --atelier-ok: #059669;
+  --atelier-warn: #D97706;
+  --atelier-alert: #DC2626;
+  --atelier-rule: #DCE3EA;
 
   --atelier-font-display: Georgia, "Times New Roman", serif;
   --atelier-font-prose: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;

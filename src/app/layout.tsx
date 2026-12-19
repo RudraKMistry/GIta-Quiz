@@ -15,22 +15,22 @@ function resolveMetadataBase(): URL {
 export const metadata: Metadata = {
   metadataBase: resolveMetadataBase(),
   title: {
-    default: "GitaDarshan | Shrimad Bhagavad Gita Quiz — 20 Dec 2026",
-    template: "%s | GitaDarshan",
+    default: "Gita Quiz | Shrimad Bhagavad Gita Quiz — 20 Dec 2026",
+    template: "%s | Gita Quiz",
   },
   description:
-    "Join the 20 December 2026 Shrimad Bhagavad Gita Quiz on GitaDarshan—test your insight across Karma Yoga, Bhakti, and Jnana with instant scorecards and verse citations.",
+    "Join the 20 December 2026 Shrimad Bhagavad Gita Quiz—test your insight across Karma Yoga, Bhakti, and Jnana with instant scorecards.",
   openGraph: {
     type: "website",
-    siteName: "GitaDarshan",
-    title: "GitaDarshan | Shrimad Bhagavad Gita Quiz — 20 Dec 2026",
+    siteName: "Gita Quiz",
+    title: "Gita Quiz | Shrimad Bhagavad Gita Quiz — 20 Dec 2026",
     description:
-      "Participate in the Shrimad Bhagavad Gita Mahotsav Quiz and unlock your instant accuracy ring, section mastery breakdown, and verse-by-verse citations.",
+      "Participate in the Shrimad Bhagavad Gita Quiz and view your instant score summary.",
     url: "/",
   },
   twitter: {
     card: "summary_large_image",
-    title: "GitaDarshan | Shrimad Bhagavad Gita Quiz — 20 Dec 2026",
+    title: "Gita Quiz | Shrimad Bhagavad Gita Quiz — 20 Dec 2026",
     description:
       "Test your Shrimad Bhagavad Gita wisdom with instant scorecards and chapter references.",
   },

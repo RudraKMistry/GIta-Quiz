@@ -46,10 +46,10 @@ export default async function QuizPage() {
             </Link>
             <div className="flex items-center gap-2 min-w-0">
               <span className="h-7 w-7 rounded bg-primary text-white flex items-center justify-center font-mono text-[11px] font-extrabold shrink-0">
-                GD
+                GQ
               </span>
               <span className="font-serif text-sm sm:text-base font-bold text-charcoal-900 truncate">
-                GitaDarshan
+                Gita Quiz
               </span>
             </div>
           </div>

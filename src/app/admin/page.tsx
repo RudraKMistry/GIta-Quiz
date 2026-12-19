@@ -2,11 +2,13 @@ import React from "react";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { isAuthenticatedAdmin } from "@/lib/auth";
+import { GITA_QUIZ_SCHEMA } from "@/lib/gita-quiz-schema";
+import { calculatePsychometrics } from "@/lib/scoring";
 import {
   OverviewClient,
-  type OverviewCampaignRow,
-  type OverviewRecentResponseRow,
+  type AdminResultRow,
 } from "@/components/admin/OverviewClient";
+import type { PsychometricResult, SurveySchemaDefinition } from "@/types/survey";
 
 export const dynamic = "force-dynamic";
 
@@ -15,103 +17,71 @@ export default async function AdminDashboardPage() {
     redirect("/admin/login");
   }
 
-  const [
-    totalResponses,
-    totalCampaigns,
-    activeCampaigns,
-    totalConsents,
-    avgDurationResult,
-    totalProfiles,
-    flaggedProfiles,
-    verifiedProfiles,
-    campaigns,
-    recentResponses,
-  ] = await Promise.all([
-    db.response.count(),
-    db.campaign.count(),
-    db.campaign.count({ where: { isActive: true } }),
-    db.consentLog.count(),
-    db.response.aggregate({ _avg: { completionSec: true } }),
-    db.respondentProfile.count(),
-    db.respondentProfile.count({ where: { status: "FLAGGED" } }),
-    db.respondentProfile.count({ where: { isVerified: true } }),
-    db.campaign.findMany({
-      orderBy: { createdAt: "desc" },
-      select: {
-        id: true,
-        slug: true,
-        title: true,
-        isActive: true,
-        tcVersion: true,
-        _count: { select: { responses: true } },
+  const responses = await db.response.findMany({
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    select: {
+      id: true,
+      answersJson: true,
+      completionSec: true,
+      attemptNumber: true,
+      createdAt: true,
+      profileId: true,
+      campaign: {
+        select: { schemaJson: true },
       },
-    }),
-    db.response.findMany({
-      take: 8,
-      orderBy: { createdAt: "desc" },
-      select: {
-        id: true,
-        respondentRef: true,
-        completionSec: true,
-        attemptNumber: true,
-        createdAt: true,
-        profileId: true,
-        campaign: { select: { slug: true, title: true } },
-        profile: { select: { fullName: true, status: true } },
-        consent: { select: { tcVersion: true } },
+      profile: {
+        select: {
+          fullName: true,
+          phoneNumber: true,
+          email: true,
+          address: true,
+          college: true,
+          semester: true,
+          branch: true,
+        },
       },
-    }),
-  ]);
+    },
+  });
 
-  const avgSeconds = Math.round(avgDurationResult._avg.completionSec || 0);
-  const avgDurationFormatted =
-    avgSeconds >= 60
-      ? `${Math.floor(avgSeconds / 60)}m ${avgSeconds % 60}s`
-      : `${avgSeconds}s`;
+  const rows: AdminResultRow[] = responses.map((r) => {
+    let answers: Record<string, unknown> = {};
+    try {
+      answers = JSON.parse(r.answersJson) as Record<string, unknown>;
+    } catch {
+      answers = {};
+    }
 
-  const privacyPct =
-    totalResponses > 0
-      ? Math.round((totalConsents / totalResponses) * 1000) / 10
-      : 100;
+    let schema: SurveySchemaDefinition = GITA_QUIZ_SCHEMA;
+    if (r.campaign?.schemaJson) {
+      try {
+        schema = JSON.parse(r.campaign.schemaJson) as SurveySchemaDefinition;
+      } catch {
+        schema = GITA_QUIZ_SCHEMA;
+      }
+    }
 
-  const serializedCampaigns: OverviewCampaignRow[] = campaigns.map((c) => ({
-    id: c.id,
-    slug: c.slug,
-    title: c.title,
-    isActive: c.isActive,
-    tcVersion: c.tcVersion,
-    responseCount: c._count.responses,
-  }));
+    const computed =
+      calculatePsychometrics(schema, answers) ??
+      (answers._psychometrics as PsychometricResult | undefined) ??
+      null;
 
-  const serializedRecent: OverviewRecentResponseRow[] = recentResponses.map((r) => ({
-    id: r.id,
-    respondentRef: r.respondentRef,
-    campaignSlug: r.campaign.slug,
-    campaignTitle: r.campaign.title,
-    completionSec: r.completionSec,
-    attemptNumber: r.attemptNumber,
-    createdAt: r.createdAt.toISOString(),
-    profileId: r.profileId,
-    profileName: r.profile?.fullName || null,
-    profileStatus: r.profile?.status || null,
-    tcVersion: r.consent?.tcVersion || null,
-  }));
+    return {
+      id: r.id,
+      name: r.profile?.fullName || "Unknown",
+      number: r.profile?.phoneNumber || "—",
+      email: r.profile?.email || "—",
+      address: r.profile?.address || "—",
+      college: r.profile?.college || "—",
+      sem: r.profile?.semester || "—",
+      branch: r.profile?.branch || "—",
+      marks: computed?.quizScore?.correctCount ?? null,
+      totalQuestions: computed?.quizScore?.totalQuestions ?? null,
+      percentage: computed?.quizScore?.accuracyPct ?? null,
+      completionSec: r.completionSec,
+      attemptNumber: r.attemptNumber,
+      createdAt: r.createdAt.toISOString(),
+    };
+  });
 
-  return (
-    <OverviewClient
-      stats={{
-        totalResponses,
-        totalCampaigns,
-        activeCampaigns,
-        totalConsents,
-        privacyPct,
-        avgDurationFormatted,
-        totalProfiles,
-        flaggedProfiles,
-        verifiedProfiles,
-      }}
-      campaigns={serializedCampaigns}
-      recentResponses={serializedRecent}
-    />
-  );
+  return <OverviewClient rows={rows} />;
 }

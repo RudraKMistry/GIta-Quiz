@@ -181,14 +181,14 @@ export default async function AdminResponsesPage({
 
   return (
     <div className="space-y-6">
-      <ApertureReveal className="border-b border-[#D8D0C1] pb-5">
-        <span className="atelier-mono text-[10px] uppercase tracking-[0.14em] text-[#8C4A32] font-semibold block mb-1">
+      <ApertureReveal className="border-b border-[#DCE3EA] pb-5">
+        <span className="atelier-mono text-[10px] uppercase tracking-[0.14em] text-[#0F6E6A] font-semibold block mb-1">
           Submission Ledger
         </span>
-        <h1 className="atelier-display text-2xl sm:text-3xl font-semibold text-[#201E1B]">
+        <h1 className="atelier-display text-2xl sm:text-3xl font-semibold text-[#0F172A]">
           All Saved Answers
         </h1>
-        <p className="text-xs sm:text-sm text-[#595247] mt-1">
+        <p className="text-xs sm:text-sm text-[#475569] mt-1">
           Deep-search across all submissions, inspect integrity flags and consent timestamps, or export the exact filtered cohort.
         </p>
       </ApertureReveal>

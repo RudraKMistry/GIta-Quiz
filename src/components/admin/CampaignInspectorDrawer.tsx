@@ -113,23 +113,23 @@ export function CampaignInspectorDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-[#201E1B]/45"
+      className="fixed inset-0 z-50 flex justify-end bg-[#0F172A]/45"
       role="dialog"
       aria-modal="true"
       aria-label="Campaign Schema and Terms Inspector"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-3xl bg-[#F5F1E8] border-l border-[#D8D0C1] h-full flex flex-col shadow-2xl overflow-hidden"
+        className="w-full max-w-3xl bg-[#F7F8FA] border-l border-[#DCE3EA] h-full flex flex-col shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
         <div className="atelier-shelf border-b px-5 sm:px-7 py-4 flex items-center justify-between gap-3 shrink-0">
           <div className="min-w-0">
-            <span className="atelier-mono text-[10px] uppercase tracking-[0.14em] text-[#8C4A32] font-semibold block">
+            <span className="atelier-mono text-[10px] uppercase tracking-[0.14em] text-[#0F6E6A] font-semibold block">
               Quiz Schema &amp; Terms Inspector
             </span>
-            <h2 className="atelier-display text-lg sm:text-xl font-semibold text-[#201E1B] truncate">
+            <h2 className="atelier-display text-lg sm:text-xl font-semibold text-[#0F172A] truncate">
               {data ? data.campaign.title : "Loading Quiz…"}
             </h2>
           </div>
@@ -138,7 +138,7 @@ export function CampaignInspectorDrawer({
             type="button"
             onClick={onClose}
             aria-label="Close inspector drawer"
-            className="p-1.5 rounded border border-[#D8D0C1] bg-[#FAF7F2] hover:bg-[#EBE4D6] text-[#595247] hover:text-[#201E1B]"
+            className="p-1.5 rounded border border-[#DCE3EA] bg-[#FFFFFF] hover:bg-[#EFF3F6] text-[#475569] hover:text-[#0F172A]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -149,22 +149,22 @@ export function CampaignInspectorDrawer({
           {loading && (
             <ApertureReveal className="py-20 flex flex-col items-center justify-center gap-4">
               <ApertureIrisMark size={44} label="Loading Campaign Inspector" />
-              <p className="atelier-mono text-xs text-[#595247]">
+              <p className="atelier-mono text-xs text-[#475569]">
                 Loading declarative schema, pacing telemetry &amp; terms…
               </p>
             </ApertureReveal>
           )}
 
           {!loading && error && (
-            <ApertureReveal className="atelier-card p-6 space-y-3 border-[#B33F32]/40">
-              <div className="flex items-center gap-2 text-[#B33F32] font-semibold text-sm">
+            <ApertureReveal className="atelier-card p-6 space-y-3 border-[#DC2626]/40">
+              <div className="flex items-center gap-2 text-[#DC2626] font-semibold text-sm">
                 <AlertTriangle className="h-4 w-4" />
                 <span>{error}</span>
               </div>
               <button
                 type="button"
                 onClick={() => fetchDetail(campaignId)}
-                className="px-3 py-1.5 rounded bg-[#8C4A32] text-[#FAF7F2] text-xs font-medium"
+                className="px-3 py-1.5 rounded bg-[#0F6E6A] text-[#FFFFFF] text-xs font-medium"
               >
                 Retry
               </button>
@@ -174,14 +174,14 @@ export function CampaignInspectorDrawer({
           {!loading && !error && data && (
             <div className="space-y-6">
               {/* Tabs */}
-              <div className="flex flex-wrap items-center gap-2 border-b border-[#D8D0C1] pb-4">
+              <div className="flex flex-wrap items-center gap-2 border-b border-[#DCE3EA] pb-4">
                 <button
                   type="button"
                   onClick={() => setActiveTab("analytics")}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-medium border ${
                     activeTab === "analytics"
-                      ? "bg-[#201E1B] text-[#FAF7F2] border-[#201E1B]"
-                      : "bg-[#FAF7F2] text-[#595247] border-[#D8D0C1]"
+                      ? "bg-[#0F172A] text-[#FFFFFF] border-[#0F172A]"
+                      : "bg-[#FFFFFF] text-[#475569] border-[#DCE3EA]"
                   }`}
                 >
                   <BarChart3 className="h-3.5 w-3.5" />
@@ -192,8 +192,8 @@ export function CampaignInspectorDrawer({
                   onClick={() => setActiveTab("schema")}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-medium border ${
                     activeTab === "schema"
-                      ? "bg-[#201E1B] text-[#FAF7F2] border-[#201E1B]"
-                      : "bg-[#FAF7F2] text-[#595247] border-[#D8D0C1]"
+                      ? "bg-[#0F172A] text-[#FFFFFF] border-[#0F172A]"
+                      : "bg-[#FFFFFF] text-[#475569] border-[#DCE3EA]"
                   }`}
                 >
                   <Layers className="h-3.5 w-3.5" />
@@ -204,8 +204,8 @@ export function CampaignInspectorDrawer({
                   onClick={() => setActiveTab("terms")}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-medium border ${
                     activeTab === "terms"
-                      ? "bg-[#201E1B] text-[#FAF7F2] border-[#201E1B]"
-                      : "bg-[#FAF7F2] text-[#595247] border-[#D8D0C1]"
+                      ? "bg-[#0F172A] text-[#FFFFFF] border-[#0F172A]"
+                      : "bg-[#FFFFFF] text-[#475569] border-[#DCE3EA]"
                   }`}
                 >
                   <ShieldCheck className="h-3.5 w-3.5" />
@@ -217,41 +217,41 @@ export function CampaignInspectorDrawer({
                 <ApertureReveal className="space-y-6">
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                     <div className="atelier-card p-4 space-y-1">
-                      <span className="atelier-mono text-[10px] uppercase text-[#595247] block">
+                      <span className="atelier-mono text-[10px] uppercase text-[#475569] block">
                         Responses
                       </span>
-                      <span className="atelier-display text-2xl font-semibold text-[#201E1B]">
+                      <span className="atelier-display text-2xl font-semibold text-[#0F172A]">
                         {data.analytics.totalResponses}
                       </span>
                     </div>
                     <div className="atelier-card p-4 space-y-1">
-                      <span className="atelier-mono text-[10px] uppercase text-[#595247] block">
+                      <span className="atelier-mono text-[10px] uppercase text-[#475569] block">
                         Avg Duration
                       </span>
-                      <span className="atelier-display text-2xl font-semibold text-[#201E1B]">
+                      <span className="atelier-display text-2xl font-semibold text-[#0F172A]">
                         {data.analytics.avgCompletionSec}s
                       </span>
                     </div>
                     <div className="atelier-card p-4 space-y-1">
-                      <span className="atelier-mono text-[10px] uppercase text-[#595247] block">
+                      <span className="atelier-mono text-[10px] uppercase text-[#475569] block">
                         Retakes
                       </span>
-                      <span className="atelier-display text-2xl font-semibold text-[#201E1B]">
+                      <span className="atelier-display text-2xl font-semibold text-[#0F172A]">
                         {data.analytics.retakeCount}
                       </span>
                     </div>
                     <div className="atelier-card p-4 space-y-1">
-                      <span className="atelier-mono text-[10px] uppercase text-[#595247] block">
+                      <span className="atelier-mono text-[10px] uppercase text-[#475569] block">
                         Speed-Run Rate
                       </span>
-                      <span className="atelier-display text-2xl font-semibold text-[#945814]">
+                      <span className="atelier-display text-2xl font-semibold text-[#D97706]">
                         {data.analytics.speedRunRatePct}%
                       </span>
                     </div>
                   </div>
 
                   <div className="atelier-card p-5 space-y-4">
-                    <h3 className="atelier-display text-base font-semibold text-[#201E1B]">
+                    <h3 className="atelier-display text-base font-semibold text-[#0F172A]">
                       Average Step Pacing
                     </h3>
                     <StepPacingBars
@@ -267,15 +267,15 @@ export function CampaignInspectorDrawer({
                   {data.analytics.questionAnalytics.map((q, idx) => (
                     <div key={q.questionId} className="atelier-card p-4 space-y-2 text-xs">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="atelier-mono text-[10px] text-[#8C4A32] font-semibold">
+                        <span className="atelier-mono text-[10px] text-[#0F6E6A] font-semibold">
                           {idx + 1}. {q.stepTitle} · {q.questionId}
                         </span>
                         <div className="flex items-center gap-1.5">
-                          <span className="atelier-mono text-[10px] px-1.5 py-0.5 rounded bg-[#EBE4D6] text-[#595247]">
+                          <span className="atelier-mono text-[10px] px-1.5 py-0.5 rounded bg-[#EFF3F6] text-[#475569]">
                             {q.questionType}
                           </span>
                           {q.traitKey && (
-                            <span className="atelier-mono text-[10px] px-1.5 py-0.5 rounded bg-[#3D5A45]/10 text-[#3D5A45]">
+                            <span className="atelier-mono text-[10px] px-1.5 py-0.5 rounded bg-[#059669]/10 text-[#059669]">
                               trait: {q.traitKey}
                             </span>
                           )}
@@ -286,8 +286,8 @@ export function CampaignInspectorDrawer({
                           )}
                         </div>
                       </div>
-                      <p className="font-medium text-[#201E1B]">{q.questionTitle}</p>
-                      <div className="atelier-mono text-[11px] text-[#595247]">
+                      <p className="font-medium text-[#0F172A]">{q.questionTitle}</p>
+                      <div className="atelier-mono text-[11px] text-[#475569]">
                         Answered {q.answeredCount} times
                       </div>
                     </div>
@@ -299,29 +299,29 @@ export function CampaignInspectorDrawer({
                 <ApertureReveal className="space-y-4">
                   <div className="atelier-card p-5 space-y-3 text-xs">
                     <div className="flex items-center justify-between">
-                      <span className="atelier-mono text-[10px] uppercase text-[#595247]">
+                      <span className="atelier-mono text-[10px] uppercase text-[#475569]">
                         Active Rules Version
                       </span>
-                      <span className="atelier-mono font-semibold text-[#201E1B]">
+                      <span className="atelier-mono font-semibold text-[#0F172A]">
                         v{data.campaign.tcVersion}
                       </span>
                     </div>
                     <div>
-                      <span className="atelier-mono text-[10px] uppercase text-[#595247] block mb-1">
+                      <span className="atelier-mono text-[10px] uppercase text-[#475569] block mb-1">
                         SHA-256 Checksum
                       </span>
-                      <div className="atelier-mono text-[11px] bg-[#F5F1E8] p-2.5 rounded border border-[#D8D0C1] break-all text-[#201E1B]">
+                      <div className="atelier-mono text-[11px] bg-[#F7F8FA] p-2.5 rounded border border-[#DCE3EA] break-all text-[#0F172A]">
                         {data.campaign.tcChecksum}
                       </div>
                     </div>
                   </div>
 
                   <div className="atelier-card p-5 space-y-2">
-                    <div className="flex items-center gap-2 text-xs font-semibold text-[#201E1B]">
-                      <FileText className="h-4 w-4 text-[#8C4A32]" />
+                    <div className="flex items-center gap-2 text-xs font-semibold text-[#0F172A]">
+                      <FileText className="h-4 w-4 text-[#0F6E6A]" />
                       <span>Terms &amp; Conditions Text</span>
                     </div>
-                    <pre className="whitespace-pre-wrap font-sans text-xs text-[#201E1B] leading-relaxed bg-[#F5F1E8] p-4 rounded border border-[#D8D0C1] max-h-96 overflow-y-auto">
+                    <pre className="whitespace-pre-wrap font-sans text-xs text-[#0F172A] leading-relaxed bg-[#F7F8FA] p-4 rounded border border-[#DCE3EA] max-h-96 overflow-y-auto">
                       {data.campaign.tcContent}
                     </pre>
                   </div>

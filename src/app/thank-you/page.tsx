@@ -88,10 +88,10 @@ export default async function ThankYouPage({ searchParams }: ThankYouPageProps) 
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
           <Link href="/" className="inline-flex items-center gap-2.5">
             <span className="h-8 w-8 rounded-lg bg-primary text-white flex items-center justify-center font-mono text-xs font-extrabold tracking-tight">
-              GD
+              GQ
             </span>
             <span className="font-serif text-base font-bold tracking-tight text-charcoal-900">
-              GitaDarshan
+              Gita Quiz
             </span>
           </Link>
 
@@ -123,14 +123,14 @@ export default async function ThankYouPage({ searchParams }: ThankYouPageProps) 
         <section className="bg-surface border border-border border-t-4 border-t-primary rounded-lg shadow-warm-md p-6 sm:p-10 space-y-3">
           <div className="inline-flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-widest text-primary">
             <CheckCircle2 className="h-4 w-4 text-success" />
-            <span>20 December 2026 • Shrimad Bhagavad Gita Mahotsav Quiz</span>
+            <span>20 December 2026 • Shrimad Bhagavad Gita Quiz</span>
           </div>
           <h1 className="text-3xl sm:text-4xl font-serif font-bold text-charcoal-900 tracking-tight">
             Thank You, {displayName}!
           </h1>
           <p className="text-sm sm:text-base text-charcoal-700 leading-relaxed">
             Your responses have been recorded cleanly. Thank you for participating in
-            GitaDarshan and taking time to reflect on the wisdom of the Shrimad Bhagavad Gita.
+            Gita Quiz and taking time to reflect on the wisdom of the Shrimad Bhagavad Gita.
           </p>
         </section>
 

@@ -15,14 +15,14 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   { href: "/admin", label: "Overview", icon: BarChart3, exact: true },
-  { href: "/admin/campaigns", label: "Quizzes", icon: Layers },
+  { href: "/admin/campaigns", label: "Quiz", icon: Layers },
   {
     href: "/admin/profiles",
-    label: "People & Dossiers",
-    shortLabel: "Dossiers",
+    label: "Participants",
+    shortLabel: "People",
     icon: Users,
   },
-  { href: "/admin/responses", label: "Answers", icon: FileSpreadsheet },
+  { href: "/admin/responses", label: "Submissions", icon: FileSpreadsheet },
 ];
 
 export function AdminNavLinks() {
@@ -43,13 +43,13 @@ export function AdminNavLinks() {
             aria-current={isActive ? "page" : undefined}
             className={`atelier-nav-link inline-flex items-center gap-1.5 py-4 px-1.5 text-xs sm:text-[13px] whitespace-nowrap transition-colors ${
               isActive
-                ? "text-[#201E1B] font-semibold"
-                : "text-[#595247] hover:text-[#201E1B] font-medium"
+                ? "text-[#0F172A] font-semibold"
+                : "text-[#475569] hover:text-[#0F172A] font-medium"
             }`}
           >
             <Icon
               className={`h-3.5 w-3.5 shrink-0 ${
-                isActive ? "text-[#8C4A32]" : "text-[#595247]"
+                isActive ? "text-[#0F6E6A]" : "text-[#64748B]"
               }`}
             />
             {item.shortLabel ? (

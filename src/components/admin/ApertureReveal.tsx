@@ -87,7 +87,7 @@ export function ApertureIrisMark({
         cy="250"
         r="232"
         fill="none"
-        stroke="var(--atelier-rule, #D8D0C1)"
+        stroke="var(--atelier-rule, #DCE3EA)"
         strokeWidth="12"
       />
       <circle
@@ -95,7 +95,7 @@ export function ApertureIrisMark({
         cy="250"
         r="192"
         fill="none"
-        stroke="var(--atelier-muted, #595247)"
+        stroke="var(--atelier-muted, #475569)"
         strokeOpacity="0.35"
         strokeWidth="6"
         strokeDasharray="12 16"
@@ -103,44 +103,44 @@ export function ApertureIrisMark({
       <g className="aperture-iris-blades">
         <path
           d="M250,36 L414,166 L250,250 Z"
-          fill="var(--atelier-accent, #8C4A32)"
+          fill="var(--atelier-accent, #0F6E6A)"
           fillOpacity="0.92"
-          stroke="var(--atelier-bg, #F5F1E8)"
+          stroke="var(--atelier-bg, #F7F8FA)"
           strokeWidth="6"
         />
         <path
           d="M434,142 L404,358 L250,250 Z"
-          fill="var(--atelier-ink, #201E1B)"
+          fill="var(--atelier-ink, #0F172A)"
           fillOpacity="0.82"
-          stroke="var(--atelier-bg, #F5F1E8)"
+          stroke="var(--atelier-bg, #F7F8FA)"
           strokeWidth="6"
         />
         <path
           d="M434,358 L250,464 L250,250 Z"
-          fill="var(--atelier-accent, #8C4A32)"
+          fill="var(--atelier-accent, #0F6E6A)"
           fillOpacity="0.92"
-          stroke="var(--atelier-bg, #F5F1E8)"
+          stroke="var(--atelier-bg, #F7F8FA)"
           strokeWidth="6"
         />
         <path
           d="M250,464 L66,358 L250,250 Z"
-          fill="var(--atelier-ink, #201E1B)"
+          fill="var(--atelier-ink, #0F172A)"
           fillOpacity="0.82"
-          stroke="var(--atelier-bg, #F5F1E8)"
+          stroke="var(--atelier-bg, #F7F8FA)"
           strokeWidth="6"
         />
         <path
           d="M66,358 L96,142 L250,250 Z"
-          fill="var(--atelier-accent, #8C4A32)"
+          fill="var(--atelier-accent, #0F6E6A)"
           fillOpacity="0.92"
-          stroke="var(--atelier-bg, #F5F1E8)"
+          stroke="var(--atelier-bg, #F7F8FA)"
           strokeWidth="6"
         />
         <path
           d="M66,142 L250,36 L250,250 Z"
-          fill="var(--atelier-ink, #201E1B)"
+          fill="var(--atelier-ink, #0F172A)"
           fillOpacity="0.82"
-          stroke="var(--atelier-bg, #F5F1E8)"
+          stroke="var(--atelier-bg, #F7F8FA)"
           strokeWidth="6"
         />
       </g>
@@ -148,8 +148,8 @@ export function ApertureIrisMark({
         cx="250"
         cy="250"
         r="52"
-        fill="var(--atelier-bg, #F5F1E8)"
-        stroke="var(--atelier-accent, #8C4A32)"
+        fill="var(--atelier-bg, #F7F8FA)"
+        stroke="var(--atelier-accent, #0F6E6A)"
         strokeWidth="8"
       />
     </svg>

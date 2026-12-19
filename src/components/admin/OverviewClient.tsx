@@ -1,365 +1,192 @@
 "use client";
 
-import React, { useState } from "react";
-import Link from "next/link";
-import { ApertureReveal } from "@/components/admin/ApertureReveal";
-import { DossierDrawer } from "@/components/admin/DossierDrawer";
-import {
-  Users,
-  Layers,
-  Clock,
-  ShieldCheck,
-  ArrowRight,
-  Download,
-  FileJson,
-  CheckCircle2,
-  AlertTriangle,
-  ExternalLink,
-  Eye,
-} from "lucide-react";
+import React, { useMemo, useState } from "react";
+import { FileSpreadsheet, Search } from "lucide-react";
 
-export interface OverviewCampaignRow {
+export interface AdminResultRow {
   id: string;
-  slug: string;
-  title: string;
-  isActive: boolean;
-  tcVersion: string;
-  responseCount: number;
-}
-
-export interface OverviewRecentResponseRow {
-  id: string;
-  respondentRef: string | null;
-  campaignSlug: string;
-  campaignTitle: string;
+  name: string;
+  number: string;
+  email: string;
+  address: string;
+  college: string;
+  sem: string;
+  branch: string;
+  marks: number | null;
+  totalQuestions: number | null;
+  percentage: number | null;
   completionSec: number;
   attemptNumber: number;
   createdAt: string;
-  profileId: string | null;
-  profileName: string | null;
-  profileStatus: string | null;
-  tcVersion: string | null;
 }
 
-interface OverviewClientProps {
-  stats: {
-    totalResponses: number;
-    totalCampaigns: number;
-    activeCampaigns: number;
-    totalConsents: number;
-    privacyPct: number;
-    avgDurationFormatted: string;
-    totalProfiles: number;
-    flaggedProfiles: number;
-    verifiedProfiles: number;
-  };
-  campaigns: OverviewCampaignRow[];
-  recentResponses: OverviewRecentResponseRow[];
+function formatDuration(sec: number): string {
+  if (sec < 60) return `${sec}s`;
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${m}m ${s}s`;
 }
 
-export function OverviewClient({
-  stats,
-  campaigns,
-  recentResponses,
-}: OverviewClientProps) {
-  const [drawerProfileId, setDrawerProfileId] = useState<string | null>(null);
+function formatTimestamp(iso: string): string {
+  try {
+    return new Date(iso).toLocaleString("en-IN", {
+      day: "2-digit",
+      month: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  } catch {
+    return iso;
+  }
+}
 
-  const privacyHealthy = stats.privacyPct >= 100;
+export function OverviewClient({ rows }: { rows: AdminResultRow[] }) {
+  const [query, setQuery] = useState("");
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return rows;
+    return rows.filter((r) =>
+      [r.name, r.number, r.email, r.address, r.college, r.sem, r.branch]
+        .join(" ")
+        .toLowerCase()
+        .includes(q)
+    );
+  }, [rows, query]);
+
+  const scoredRows = rows.filter((r) => r.marks !== null);
+  const avgMarks =
+    scoredRows.length > 0
+      ? (
+          scoredRows.reduce((sum, r) => sum + (r.marks ?? 0), 0) /
+          scoredRows.length
+        ).toFixed(1)
+      : "—";
+  const topMarks =
+    scoredRows.length > 0
+      ? Math.max(...scoredRows.map((r) => r.marks ?? 0))
+      : null;
 
   return (
-    <div className="space-y-8">
-      {/* Header */}
-      <ApertureReveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#D8D0C1] pb-6">
+    <div className="space-y-6">
+      {/* Header & Search + Excel Export Bar */}
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#DCE3EA] pb-5">
         <div>
-          <span className="atelier-mono text-[10px] uppercase tracking-[0.14em] text-[#8C4A32] font-semibold block mb-1">
-            Atelier Intelligence Console
+          <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#0F6E6A] font-bold block mb-1">
+            Gita Quiz • Results Ledger
           </span>
-          <h1 className="atelier-display text-2xl sm:text-3xl font-semibold text-[#201E1B]">
-            Dashboard Overview
+          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#0F172A]">
+            Participant Information &amp; Marks
           </h1>
-          <p className="text-xs sm:text-sm text-[#595247] mt-1">
-            Monitor quiz completions, respondent profiles, consent integrity, and open dossiers directly.
+          <p className="text-xs sm:text-sm text-[#475569] mt-1">
+            Total Submissions: <strong className="text-[#0F172A]">{rows.length}</strong>
+            {" · "}Avg Marks: <strong className="text-[#0F172A]">{avgMarks}</strong>
+            {topMarks !== null && (
+              <>
+                {" · "}Highest: <strong className="text-[#0F6E6A]">{topMarks}</strong>
+              </>
+            )}
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
-          <a
-            href="/api/export?format=csv"
-            download
-            className="inline-flex items-center gap-2 px-4 py-2 rounded bg-[#8C4A32] hover:bg-[#753C27] text-[#FAF7F2] text-xs font-medium transition-colors"
-          >
-            <Download className="h-3.5 w-3.5" />
-            Download All (CSV)
-          </a>
-          <a
-            href="/api/export?format=json"
-            download
-            className="inline-flex items-center gap-2 px-4 py-2 rounded border border-[#D8D0C1] bg-[#FAF7F2] hover:bg-[#EBE4D6] text-[#201E1B] text-xs font-medium transition-colors"
-          >
-            <FileJson className="h-3.5 w-3.5 text-[#8C4A32]" />
-            Download All (JSON)
-          </a>
-        </div>
-      </ApertureReveal>
-
-      {/* KPI Metric Highlights */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-        <ApertureReveal delayMs={40} className="atelier-card p-5 space-y-2">
-          <div className="flex items-center justify-between text-[#595247]">
-            <span className="atelier-mono text-[10px] uppercase tracking-wider font-semibold">
-              People Profiles
-            </span>
-            <Users className="h-4 w-4 text-[#8C4A32]" />
-          </div>
-          <div className="atelier-display text-3xl font-semibold text-[#201E1B]">
-            {stats.totalProfiles}
-          </div>
-          <span className="block text-[11px] text-[#595247] atelier-mono">
-            {stats.verifiedProfiles} verified ·{" "}
-            <span className={stats.flaggedProfiles > 0 ? "text-[#945814] font-semibold" : ""}>
-              {stats.flaggedProfiles} flagged
-            </span>
-          </span>
-        </ApertureReveal>
-
-        <ApertureReveal delayMs={80} className="atelier-card p-5 space-y-2">
-          <div className="flex items-center justify-between text-[#595247]">
-            <span className="atelier-mono text-[10px] uppercase tracking-wider font-semibold">
-              Total Answers
-            </span>
-            <Layers className="h-4 w-4 text-[#8C4A32]" />
-          </div>
-          <div className="atelier-display text-3xl font-semibold text-[#201E1B]">
-            {stats.totalResponses}
-          </div>
-          <span className="block text-[11px] text-[#595247] atelier-mono">
-            Across {stats.totalCampaigns} quizzes
-          </span>
-        </ApertureReveal>
-
-        <ApertureReveal delayMs={120} className="atelier-card p-5 space-y-2">
-          <div className="flex items-center justify-between text-[#595247]">
-            <span className="atelier-mono text-[10px] uppercase tracking-wider font-semibold">
-              Open Quizzes
-            </span>
-            <Layers className="h-4 w-4 text-[#3D5A45]" />
-          </div>
-          <div className="atelier-display text-3xl font-semibold text-[#201E1B]">
-            {stats.activeCampaigns}{" "}
-            <span className="text-lg text-[#595247] font-normal">/ {stats.totalCampaigns}</span>
-          </div>
-          <span className="block text-[11px] text-[#3D5A45] font-medium">
-            Currently accepting answers
-          </span>
-        </ApertureReveal>
-
-        <ApertureReveal delayMs={160} className="atelier-card p-5 space-y-2">
-          <div className="flex items-center justify-between text-[#595247]">
-            <span className="atelier-mono text-[10px] uppercase tracking-wider font-semibold">
-              Average Time
-            </span>
-            <Clock className="h-4 w-4 text-[#8C4A32]" />
-          </div>
-          <div className="atelier-display text-3xl font-semibold text-[#201E1B]">
-            {stats.avgDurationFormatted}
-          </div>
-          <span className="block text-[11px] text-[#595247] atelier-mono">
-            Across all finished quizzes
-          </span>
-        </ApertureReveal>
-
-        <ApertureReveal delayMs={200} className="atelier-card p-5 space-y-2">
-          <div className="flex items-center justify-between text-[#595247]">
-            <span className="atelier-mono text-[10px] uppercase tracking-wider font-semibold">
-              Privacy Records
-            </span>
-            <ShieldCheck
-              className={`h-4 w-4 ${privacyHealthy ? "text-[#3D5A45]" : "text-[#945814]"}`}
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          <div className="relative min-w-[240px]">
+            <Search className="h-4 w-4 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search name, college, branch, number..."
+              aria-label="Search participant results"
+              className="w-full pl-9 pr-3 py-2 rounded-md border border-[#CBD5E1] bg-white text-xs sm:text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#0F6E6A]"
             />
           </div>
-          <div
-            className={`atelier-display text-3xl font-semibold ${
-              privacyHealthy ? "text-[#3D5A45]" : "text-[#945814]"
-            }`}
+
+          <a
+            href="/api/admin/export-excel"
+            download
+            className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md bg-[#0F6E6A] hover:bg-[#0B5552] text-white text-xs sm:text-sm font-semibold transition-colors shrink-0"
           >
-            {stats.privacyPct}%
-          </div>
-          <span className="block text-[11px] text-[#595247] atelier-mono">
-            {stats.totalConsents} / {stats.totalResponses} consent logs
-          </span>
-        </ApertureReveal>
+            <FileSpreadsheet className="h-4 w-4" />
+            <span>Export to Excel (.csv)</span>
+          </a>
+        </div>
       </div>
 
-      {/* Campaigns Breakdown Section */}
-      <ApertureReveal delayMs={240} className="atelier-card overflow-hidden">
-        <div className="p-5 border-b border-[#D8D0C1] flex items-center justify-between bg-[#EBE4D6]/50">
-          <div>
-            <h2 className="atelier-display text-base font-semibold text-[#201E1B]">
-              Quizzes &amp; Status
-            </h2>
-            <p className="text-xs text-[#595247]">
-              All quizzes on the site and total completions per instrument.
-            </p>
-          </div>
-          <Link
-            href="/admin/campaigns"
-            className="inline-flex items-center gap-1 text-xs font-medium text-[#8C4A32] hover:text-[#753C27] transition-colors"
-          >
-            Manage Quizzes
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
-        </div>
-
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs text-[#595247]">
-            <thead className="bg-[#F5F1E8] border-b border-[#D8D0C1] atelier-mono uppercase text-[10px] text-[#595247]">
-              <tr>
-                <th className="px-5 py-3 font-semibold">Quiz Name</th>
-                <th className="px-5 py-3 font-semibold">Web Link</th>
-                <th className="px-5 py-3 font-semibold">Status</th>
-                <th className="px-5 py-3 font-semibold">Answers</th>
-                <th className="px-5 py-3 font-semibold">Rules Version</th>
-                <th className="px-5 py-3 font-semibold text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#D8D0C1]">
-              {campaigns.map((camp) => (
-                <tr key={camp.id} className="hover:bg-[#F5F1E8]/70 transition-colors">
-                  <td className="px-5 py-3.5 font-medium text-[#201E1B]">
-                    {camp.title}
-                  </td>
-                  <td className="px-5 py-3.5 atelier-mono text-[#595247]">
-                    /s/{camp.slug}
-                  </td>
-                  <td className="px-5 py-3.5">
-                    {camp.isActive ? (
-                      <span className="atelier-badge-ok inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-medium">
-                        <span className="h-1.5 w-1.5 rounded-full bg-[#3D5A45]" />
-                        Open
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-[#EBE4D6] text-[#595247] text-[11px] font-medium border border-[#D8D0C1]">
-                        Closed
-                      </span>
-                    )}
-                  </td>
-                  <td className="px-5 py-3.5 atelier-mono font-medium text-[#201E1B]">
-                    {camp.responseCount}
-                  </td>
-                  <td className="px-5 py-3.5 atelier-mono text-[#595247]">
-                    v{camp.tcVersion}
-                  </td>
-                  <td className="px-5 py-3.5 text-right">
-                    <Link
-                      href={`/s/${camp.slug}`}
-                      target="_blank"
-                      className="inline-flex items-center gap-1 text-[11px] text-[#595247] hover:text-[#201E1B] transition-colors"
-                    >
-                      <ExternalLink className="h-3 w-3" />
-                      Open Quiz
-                    </Link>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </ApertureReveal>
-
-      {/* Recent Submissions Feed (Clickable to open DossierDrawer) */}
-      <ApertureReveal delayMs={280} className="atelier-card overflow-hidden">
-        <div className="p-5 border-b border-[#D8D0C1] flex items-center justify-between bg-[#EBE4D6]/50">
-          <div>
-            <h2 className="atelier-display text-base font-semibold text-[#201E1B]">
-              Latest Answers
-            </h2>
-            <p className="text-xs text-[#595247]">
-              Click any respondent row to open their split-view Intelligence Dossier.
-            </p>
-          </div>
-          <Link
-            href="/admin/responses"
-            className="inline-flex items-center gap-1 text-xs font-medium text-[#8C4A32] hover:text-[#753C27] transition-colors"
-          >
-            See All Answers
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
-        </div>
-
-        {recentResponses.length === 0 ? (
-          <div className="p-8 text-center text-xs text-[#595247] atelier-mono">
-            No answers saved yet.
+      {/* Single Clean Participant + Marks Table */}
+      <div className="bg-white border border-[#DCE3EA] rounded-lg overflow-hidden shadow-sm">
+        {filtered.length === 0 ? (
+          <div className="p-10 text-center text-sm text-[#64748B]">
+            {rows.length === 0
+              ? "No quiz submissions recorded yet."
+              : "No participants match your search."}
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs text-[#595247]">
-              <thead className="bg-[#F5F1E8] border-b border-[#D8D0C1] atelier-mono uppercase text-[10px] text-[#595247]">
+            <table className="w-full text-left text-xs text-[#334155]">
+              <thead className="bg-[#F7F8FA] border-b border-[#DCE3EA] font-mono uppercase text-[10px] text-[#475569]">
                 <tr>
-                  <th className="px-5 py-3 font-semibold">Respondent</th>
-                  <th className="px-5 py-3 font-semibold">Quiz</th>
-                  <th className="px-5 py-3 font-semibold">Attempt</th>
-                  <th className="px-5 py-3 font-semibold">Time Taken</th>
-                  <th className="px-5 py-3 font-semibold">Privacy Check</th>
-                  <th className="px-5 py-3 font-semibold text-right">Dossier</th>
+                  <th className="px-4 py-3 font-semibold">#</th>
+                  <th className="px-4 py-3 font-semibold">Name</th>
+                  <th className="px-4 py-3 font-semibold">Number</th>
+                  <th className="px-4 py-3 font-semibold">Email</th>
+                  <th className="px-4 py-3 font-semibold">Address</th>
+                  <th className="px-4 py-3 font-semibold">College</th>
+                  <th className="px-4 py-3 font-semibold">Sem</th>
+                  <th className="px-4 py-3 font-semibold">Branch</th>
+                  <th className="px-4 py-3 font-semibold">Marks</th>
+                  <th className="px-4 py-3 font-semibold">Time</th>
+                  <th className="px-4 py-3 font-semibold">Submitted</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#D8D0C1]">
-                {recentResponses.map((resp) => (
-                  <tr
-                    key={resp.id}
-                    onClick={() => {
-                      if (resp.profileId) setDrawerProfileId(resp.profileId);
-                    }}
-                    className={`transition-colors ${
-                      resp.profileId
-                        ? "hover:bg-[#EBE4D6]/45 cursor-pointer"
-                        : "hover:bg-[#F5F1E8]/60"
-                    }`}
-                  >
-                    <td className="px-5 py-3.5">
-                      <div className="font-medium text-[#201E1B]">
-                        {resp.profileName || resp.respondentRef || resp.id.substring(0, 10)}
-                      </div>
-                      <div className="atelier-mono text-[10px] text-[#595247]">
-                        {resp.respondentRef || resp.id.substring(0, 10)}
-                      </div>
+              <tbody className="divide-y divide-[#DCE3EA]">
+                {filtered.map((row, idx) => (
+                  <tr key={row.id} className="hover:bg-[#F7F8FA] transition-colors">
+                    <td className="px-4 py-3 font-mono text-[#64748B]">
+                      {idx + 1}
                     </td>
-                    <td className="px-5 py-3.5 atelier-mono text-[#201E1B]">
-                      /{resp.campaignSlug}
+                    <td className="px-4 py-3 font-semibold text-[#0F172A] whitespace-nowrap">
+                      {row.name}
                     </td>
-                    <td className="px-5 py-3.5 atelier-mono">
-                      #{resp.attemptNumber}
+                    <td className="px-4 py-3 font-mono whitespace-nowrap">
+                      {row.number}
                     </td>
-                    <td className="px-5 py-3.5 atelier-mono">{resp.completionSec}s</td>
-                    <td className="px-5 py-3.5">
-                      {resp.tcVersion ? (
-                        <span className="inline-flex items-center gap-1 text-[11px] text-[#3D5A45] font-medium">
-                          <CheckCircle2 className="h-3.5 w-3.5" />
-                          Agreed (v{resp.tcVersion})
+                    <td className="px-4 py-3 whitespace-nowrap">
+                      {row.email}
+                    </td>
+                    <td className="px-4 py-3 min-w-[160px] max-w-[240px]">
+                      {row.address}
+                    </td>
+                    <td className="px-4 py-3 min-w-[150px]">
+                      {row.college}
+                    </td>
+                    <td className="px-4 py-3 whitespace-nowrap">
+                      {row.sem}
+                    </td>
+                    <td className="px-4 py-3 whitespace-nowrap">
+                      {row.branch}
+                    </td>
+                    <td className="px-4 py-3 whitespace-nowrap">
+                      {row.marks !== null ? (
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#E6F4F3] text-[#0F6E6A] font-mono font-bold">
+                          <span>
+                            {row.marks}/{row.totalQuestions ?? 20}
+                          </span>
+                          {row.percentage !== null && (
+                            <span className="text-[10px] opacity-80">
+                              ({row.percentage}%)
+                            </span>
+                          )}
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 text-[11px] text-[#945814] font-medium">
-                          <AlertTriangle className="h-3.5 w-3.5" />
-                          Missing Consent
-                        </span>
+                        "—"
                       )}
                     </td>
-                    <td className="px-5 py-3.5 text-right">
-                      {resp.profileId ? (
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setDrawerProfileId(resp.profileId);
-                          }}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-[#D8D0C1] bg-[#FAF7F2] hover:bg-[#8C4A32] hover:text-[#FAF7F2] text-[#201E1B] text-[11px] font-medium transition-colors"
-                        >
-                          <Eye className="h-3 w-3" />
-                          Dossier
-                        </button>
-                      ) : (
-                        <span className="atelier-mono text-[10px] text-[#595247]">—</span>
-                      )}
+                    <td className="px-4 py-3 font-mono whitespace-nowrap text-[#475569]">
+                      {formatDuration(row.completionSec)}
+                    </td>
+                    <td className="px-4 py-3 font-mono whitespace-nowrap text-[#64748B]">
+                      {formatTimestamp(row.createdAt)}
                     </td>
                   </tr>
                 ))}
@@ -367,12 +194,7 @@ export function OverviewClient({
             </table>
           </div>
         )}
-      </ApertureReveal>
-
-      <DossierDrawer
-        profileId={drawerProfileId}
-        onClose={() => setDrawerProfileId(null)}
-      />
+      </div>
     </div>
   );
 }

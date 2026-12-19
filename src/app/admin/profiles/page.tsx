@@ -202,14 +202,14 @@ export default async function AdminProfilesPage({ searchParams }: AdminProfilesP
 
   return (
     <div className="space-y-6">
-      <ApertureReveal className="border-b border-[#D8D0C1] pb-5">
-        <span className="atelier-mono text-[10px] uppercase tracking-[0.14em] text-[#8C4A32] font-semibold block mb-1">
+      <ApertureReveal className="border-b border-[#DCE3EA] pb-5">
+        <span className="atelier-mono text-[10px] uppercase tracking-[0.14em] text-[#0F6E6A] font-semibold block mb-1">
           Person Intelligence Directory
         </span>
-        <h1 className="atelier-display text-2xl sm:text-3xl font-semibold text-[#201E1B]">
+        <h1 className="atelier-display text-2xl sm:text-3xl font-semibold text-[#0F172A]">
           Respondent Profiles &amp; Dossiers
         </h1>
-        <p className="text-xs sm:text-sm text-[#595247] mt-1">
+        <p className="text-xs sm:text-sm text-[#475569] mt-1">
           Search across demographics, tags, archetypes, and all 48 hidden behavioral signals. Click any person to open the split-view Dossier Cockpit.
         </p>
       </ApertureReveal>

@@ -19,7 +19,7 @@ export async function generateMetadata({
   if (!shared) {
     return {
       title: "Shared Result Not Found",
-      description: "This GitaDarshan shared scorecard link is invalid or no longer available.",
+      description: "This Gita Quiz shared scorecard link is invalid or no longer available.",
     };
   }
 
@@ -31,7 +31,7 @@ export async function generateMetadata({
     shared.result.primaryMetricLabel && shared.result.primaryMetricValue
       ? `${shared.result.primaryMetricLabel}: ${shared.result.primaryMetricValue}. `
       : "";
-  const description = `${metricText}${shared.result.archetypeSubtitle} Explore this GitaDarshan scorecard and take the Shrimad Bhagavad Gita Quiz yourself.`;
+  const description = `${metricText}${shared.result.archetypeSubtitle} Explore this Gita Quiz scorecard and take the Shrimad Bhagavad Gita Quiz yourself.`;
 
   return {
     title,
@@ -70,7 +70,7 @@ export default async function SharedResultPage({
               Shared Result Not Found
             </h1>
             <p className="text-sm text-charcoal-700 leading-relaxed">
-              This shared result link is invalid, mistyped, or no longer available. You can still take the Shrimad Bhagavad Gita Quiz on GitaDarshan.
+              This shared result link is invalid, mistyped, or no longer available. You can still take the Shrimad Bhagavad Gita Quiz on Gita Quiz.
             </p>
           </div>
 
@@ -80,7 +80,7 @@ export default async function SharedResultPage({
               className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-primary hover:bg-primary-hover active:bg-primary-active text-white text-sm font-semibold shadow-warm-md transition-colors"
             >
               <Compass className="h-4 w-4" />
-              Explore GitaDarshan
+              Explore Gita Quiz
             </Link>
           </div>
         </div>
@@ -94,10 +94,10 @@ export default async function SharedResultPage({
         <div className="max-w-4xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
           <Link href="/" className="inline-flex items-center gap-2 shrink-0 group">
             <span className="h-7 w-7 rounded-lg bg-charcoal-900 text-canvas flex items-center justify-center font-mono text-xs font-extrabold tracking-tight shadow-warm-sm">
-              GD
+              GQ
             </span>
             <span className="text-sm font-bold tracking-tight text-charcoal-900 group-hover:text-primary transition-colors">
-              GitaDarshan
+              Gita Quiz
             </span>
           </Link>
 

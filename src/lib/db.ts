@@ -2,8 +2,16 @@ import { PrismaClient } from "@prisma/client";
 
 function resolveDatabaseUrl(rawUrl: string | undefined): string | undefined {
   if (!rawUrl) return undefined;
+  let cleaned = rawUrl.trim();
+  if (
+    cleaned.length >= 2 &&
+    ((cleaned.startsWith('"') && cleaned.endsWith('"')) ||
+      (cleaned.startsWith("'") && cleaned.endsWith("'")))
+  ) {
+    cleaned = cleaned.slice(1, -1).trim();
+  }
   try {
-    const url = new URL(rawUrl);
+    const url = new URL(cleaned);
     if (url.hostname.includes("-pooler")) {
       if (!url.searchParams.has("pgbouncer")) {
         url.searchParams.set("pgbouncer", "true");
@@ -17,7 +25,7 @@ function resolveDatabaseUrl(rawUrl: string | undefined): string | undefined {
     }
     return url.toString();
   } catch {
-    return rawUrl;
+    return cleaned;
   }
 }
 

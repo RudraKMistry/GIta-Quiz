@@ -148,7 +148,7 @@ export default function TermsPage() {
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs sm:text-sm font-semibold shadow-warm-sm transition-colors"
           >
             <ArrowLeft className="h-4 w-4" />
-            <span>Return to GitaDarshan</span>
+            <span>Return to Gita Quiz</span>
           </Link>
         </div>
       </div>

@@ -32,7 +32,7 @@ export function GitaScoreChart({
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
         <div>
           <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-primary">
-            GitaDarshan Scorecard
+            Gita Quiz Scorecard
           </span>
           <h2 className="text-lg font-semibold text-charcoal-900">
             Accuracy &amp; Score Summary

@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 
 export const runtime = "edge";
 
-export const alt = "GitaDarshan — Shrimad Bhagavad Gita Quiz (20 December 2026)";
+export const alt = "Gita Quiz — Shrimad Bhagavad Gita Quiz (20 December 2026)";
 export const size = {
   width: 1200,
   height: 630,
@@ -41,7 +41,7 @@ export default function OpenGraphImage() {
               fontWeight: 700,
             }}
           >
-            GitaDarshan
+            Gita Quiz
           </div>
           <div style={{ fontSize: "22px", color: "#475569", fontWeight: 600 }}>
             20 December 2026 · Shrimad Bhagavad Gita Quiz

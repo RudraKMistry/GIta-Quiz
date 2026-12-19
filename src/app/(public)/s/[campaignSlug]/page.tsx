@@ -68,7 +68,7 @@ export default async function SurveyPage({ params }: SurveyPageProps) {
               className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-primary hover:bg-primary-hover active:bg-primary-active text-white text-sm font-medium shadow-warm-md transition-colors"
             >
               <Compass className="h-4 w-4" />
-              Back to GitaDarshan
+              Back to Gita Quiz
             </Link>
           </div>
         </div>

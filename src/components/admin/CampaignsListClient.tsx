@@ -64,7 +64,7 @@ export function CampaignsListClient({
   return (
     <div className="space-y-6">
       {toggleError && (
-        <div className="atelier-card border-[#B33F32]/40 bg-[#B33F32]/5 px-4 py-3 text-xs text-[#B33F32] flex items-center justify-between gap-3">
+        <div className="atelier-card border-[#DC2626]/40 bg-[#DC2626]/5 px-4 py-3 text-xs text-[#DC2626] flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 font-medium">
             <AlertTriangle className="h-4 w-4 shrink-0" />
             <span>{toggleError}</span>
@@ -91,7 +91,7 @@ export function CampaignsListClient({
             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
               <div className="space-y-2">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="atelier-mono text-xs text-[#201E1B] bg-[#EBE4D6] border border-[#D8D0C1] px-2.5 py-0.5 rounded">
+                  <span className="atelier-mono text-xs text-[#0F172A] bg-[#EFF3F6] border border-[#DCE3EA] px-2.5 py-0.5 rounded">
                     /s/{camp.slug}
                   </span>
 
@@ -101,32 +101,32 @@ export function CampaignsListClient({
                       Open &amp; Taking Answers
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-[#EBE4D6] text-[#595247] text-[11px] font-medium border border-[#D8D0C1]">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-[#EFF3F6] text-[#475569] text-[11px] font-medium border border-[#DCE3EA]">
                       Paused / Closed
                     </span>
                   )}
 
-                  <span className="text-xs atelier-mono text-[#595247]">
+                  <span className="text-xs atelier-mono text-[#475569]">
                     Rules v{camp.tcVersion}
                   </span>
                 </div>
 
-                <h3 className="atelier-display text-lg font-semibold text-[#201E1B]">
+                <h3 className="atelier-display text-lg font-semibold text-[#0F172A]">
                   {camp.title}
                 </h3>
 
                 {camp.description && (
-                  <p className="text-xs text-[#595247] leading-relaxed max-w-2xl">
+                  <p className="text-xs text-[#475569] leading-relaxed max-w-2xl">
                     {camp.description}
                   </p>
                 )}
 
-                <div className="flex flex-wrap items-center gap-4 pt-1 atelier-mono text-[11px] text-[#595247]">
+                <div className="flex flex-wrap items-center gap-4 pt-1 atelier-mono text-[11px] text-[#475569]">
                   <span>Avg time: {camp.avgCompletionSec}s</span>
                   <span>Retakes: {camp.retakeCount}</span>
                   <span
                     className={
-                      camp.speedRunRatePct > 10 ? "text-[#945814] font-semibold" : ""
+                      camp.speedRunRatePct > 10 ? "text-[#D97706] font-semibold" : ""
                     }
                   >
                     Speed-run rate: {camp.speedRunRatePct}%
@@ -137,10 +137,10 @@ export function CampaignsListClient({
               {/* Status Toggle & Metrics Action */}
               <div className="flex sm:flex-col items-center sm:items-end justify-between gap-3 shrink-0">
                 <div className="text-right">
-                  <span className="block text-[10px] atelier-mono uppercase text-[#595247] font-semibold">
+                  <span className="block text-[10px] atelier-mono uppercase text-[#475569] font-semibold">
                     Saved Answers
                   </span>
-                  <span className="atelier-display text-2xl font-semibold text-[#201E1B]">
+                  <span className="atelier-display text-2xl font-semibold text-[#0F172A]">
                     {camp.responseCount}
                   </span>
                 </div>
@@ -151,8 +151,8 @@ export function CampaignsListClient({
                   disabled={togglingId === camp.id}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-medium border transition-colors ${
                     camp.isActive
-                      ? "border-[#B33F32]/35 text-[#B33F32] hover:bg-[#B33F32]/10"
-                      : "border-[#3D5A45]/35 text-[#3D5A45] hover:bg-[#3D5A45]/10"
+                      ? "border-[#DC2626]/35 text-[#DC2626] hover:bg-[#DC2626]/10"
+                      : "border-[#059669]/35 text-[#059669] hover:bg-[#059669]/10"
                   }`}
                 >
                   {togglingId === camp.id ? (
@@ -166,12 +166,12 @@ export function CampaignsListClient({
             </div>
 
             {/* Sub-footer Links */}
-            <div className="mt-5 pt-4 border-t border-[#D8D0C1] flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div className="mt-5 pt-4 border-t border-[#DCE3EA] flex flex-wrap items-center justify-between gap-3 text-xs">
               <div className="flex flex-wrap items-center gap-4">
                 <button
                   type="button"
                   onClick={() => setInspectId(camp.id)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-[#201E1B] hover:bg-[#3A3631] text-[#FAF7F2] font-medium transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-[#0F172A] hover:bg-[#3A3631] text-[#FFFFFF] font-medium transition-colors"
                 >
                   <Eye className="h-3.5 w-3.5" />
                   Inspect Schema &amp; Terms
@@ -179,7 +179,7 @@ export function CampaignsListClient({
 
                 <Link
                   href={`/admin/responses?slug=${camp.slug}`}
-                  className="text-[#8C4A32] font-medium hover:underline"
+                  className="text-[#0F6E6A] font-medium hover:underline"
                 >
                   View Answers &rarr;
                 </Link>
@@ -187,7 +187,7 @@ export function CampaignsListClient({
                 <Link
                   href={`/s/${camp.slug}`}
                   target="_blank"
-                  className="inline-flex items-center gap-1 text-[#595247] hover:text-[#201E1B]"
+                  className="inline-flex items-center gap-1 text-[#475569] hover:text-[#0F172A]"
                 >
                   <ExternalLink className="h-3 w-3" />
                   Open Public Quiz
@@ -198,15 +198,15 @@ export function CampaignsListClient({
                 <a
                   href={`/api/export?format=csv&campaignSlug=${camp.slug}`}
                   download
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-[#D8D0C1] bg-[#F5F1E8] hover:bg-[#EBE4D6] text-[#201E1B] font-medium"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-[#DCE3EA] bg-[#F7F8FA] hover:bg-[#EFF3F6] text-[#0F172A] font-medium"
                 >
-                  <Download className="h-3 w-3 text-[#8C4A32]" />
+                  <Download className="h-3 w-3 text-[#0F6E6A]" />
                   CSV
                 </a>
                 <a
                   href={`/api/export?format=json&campaignSlug=${camp.slug}`}
                   download
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-[#D8D0C1] bg-[#F5F1E8] hover:bg-[#EBE4D6] text-[#201E1B] font-medium"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-[#DCE3EA] bg-[#F7F8FA] hover:bg-[#EFF3F6] text-[#0F172A] font-medium"
                 >
                   JSON
                 </a>

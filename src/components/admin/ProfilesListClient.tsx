@@ -142,11 +142,11 @@ export function ProfilesListClient({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search name, email, ID, DOB, gender, tags, signals, archetypes..."
+              placeholder="Search name, number, email, college, branch, sem..."
               aria-label="Deep search respondent profiles"
-              className="w-full px-3.5 py-2 pl-9 rounded border border-[#D8D0C1] bg-[#F5F1E8] text-[#201E1B] placeholder:text-[#595247] text-xs"
+              className="w-full px-3.5 py-2 pl-9 rounded border border-[#DCE3EA] bg-[#F7F8FA] text-[#0F172A] placeholder:text-[#475569] text-xs"
             />
-            <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-[#595247]" />
+            <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-[#475569]" />
           </div>
 
           <select
@@ -157,7 +157,7 @@ export function ProfilesListClient({
               navigateWithParams(1, searchQuery, next, genderFilter);
             }}
             aria-label="Filter by profile status"
-            className="px-3 py-2 rounded border border-[#D8D0C1] bg-[#F5F1E8] text-xs text-[#201E1B]"
+            className="px-3 py-2 rounded border border-[#DCE3EA] bg-[#F7F8FA] text-xs text-[#0F172A]"
           >
             <option value="ALL">All Statuses</option>
             <option value="ACTIVE">ACTIVE</option>
@@ -173,7 +173,7 @@ export function ProfilesListClient({
               navigateWithParams(1, searchQuery, statusFilter, next);
             }}
             aria-label="Filter by gender"
-            className="px-3 py-2 rounded border border-[#D8D0C1] bg-[#F5F1E8] text-xs text-[#201E1B]"
+            className="px-3 py-2 rounded border border-[#DCE3EA] bg-[#F7F8FA] text-xs text-[#0F172A]"
           >
             <option value="ALL">All Genders</option>
             {genderOptions.map((g) => (
@@ -185,7 +185,7 @@ export function ProfilesListClient({
 
           <button
             type="submit"
-            className="px-4 py-2 rounded bg-[#8C4A32] hover:bg-[#753C27] text-[#FAF7F2] text-xs font-medium transition-colors"
+            className="px-4 py-2 rounded bg-[#0F6E6A] hover:bg-[#0B5552] text-[#FFFFFF] text-xs font-medium transition-colors"
           >
             Search
           </button>
@@ -194,14 +194,14 @@ export function ProfilesListClient({
             <button
               type="button"
               onClick={() => navigateWithParams(1, "", "ALL", "ALL")}
-              className="px-3 py-2 rounded border border-[#D8D0C1] bg-[#FAF7F2] hover:bg-[#EBE4D6] text-xs text-[#595247]"
+              className="px-3 py-2 rounded border border-[#DCE3EA] bg-[#FFFFFF] hover:bg-[#EFF3F6] text-xs text-[#475569]"
             >
               Reset
             </button>
           )}
         </form>
 
-        <div className="atelier-mono text-xs text-[#595247] shrink-0">
+        <div className="atelier-mono text-xs text-[#475569] shrink-0">
           {totalCount} {totalCount === 1 ? "person" : "people"} matched
         </div>
       </ApertureReveal>
@@ -209,50 +209,50 @@ export function ProfilesListClient({
       {/* Profiles Table */}
       <ApertureReveal delayMs={60} className="atelier-card overflow-hidden">
         {profiles.length === 0 ? (
-          <div className="p-10 text-center text-xs text-[#595247] atelier-mono">
+          <div className="p-10 text-center text-xs text-[#475569] atelier-mono">
             No respondent profiles match the current filters.
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs text-[#595247]">
-              <thead className="bg-[#F5F1E8] border-b border-[#D8D0C1] atelier-mono uppercase text-[10px] text-[#595247]">
+            <table className="w-full text-left text-xs text-[#475569]">
+              <thead className="bg-[#F7F8FA] border-b border-[#DCE3EA] atelier-mono uppercase text-[10px] text-[#475569]">
                 <tr>
-                  <th className="px-5 py-3 font-semibold">Person</th>
-                  <th className="px-5 py-3 font-semibold">Age / Gender</th>
+                  <th className="px-5 py-3 font-semibold">Participant</th>
+                  <th className="px-5 py-3 font-semibold">College / Branch</th>
                   <th className="px-5 py-3 font-semibold">Status &amp; Tags</th>
-                  <th className="px-5 py-3 font-semibold">5-Quiz Matrix</th>
-                  <th className="px-5 py-3 font-semibold">Telemetry</th>
-                  <th className="px-5 py-3 font-semibold text-right">Dossier</th>
+                  <th className="px-5 py-3 font-semibold">Quiz Status</th>
+                  <th className="px-5 py-3 font-semibold">Activity</th>
+                  <th className="px-5 py-3 font-semibold text-right">Details</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#D8D0C1]">
+              <tbody className="divide-y divide-[#DCE3EA]">
                 {profiles.map((p) => (
                   <tr
                     key={p.id}
                     onClick={() => setDrawerProfileId(p.id)}
-                    className="hover:bg-[#EBE4D6]/45 cursor-pointer transition-colors"
+                    className="hover:bg-[#EFF3F6]/45 cursor-pointer transition-colors"
                   >
                     <td className="px-5 py-4">
                       <div className="flex items-center gap-3">
-                        <div className="h-8 w-8 rounded-full bg-[#EBE4D6] border border-[#D8D0C1] flex items-center justify-center text-[#8C4A32] shrink-0">
+                        <div className="h-8 w-8 rounded-full bg-[#EFF3F6] border border-[#DCE3EA] flex items-center justify-center text-[#0F6E6A] shrink-0">
                           <User className="h-4 w-4" />
                         </div>
                         <div className="min-w-0">
-                          <div className="font-semibold text-[#201E1B] flex items-center gap-1.5">
+                          <div className="font-semibold text-[#0F172A] flex items-center gap-1.5">
                             <span className="truncate">{p.fullName}</span>
                             {p.isVerified && (
                               <ShieldCheck
-                                className="h-3.5 w-3.5 text-[#3D5A45] shrink-0"
+                                className="h-3.5 w-3.5 text-[#059669] shrink-0"
                                 aria-label="Analyst Verified"
                               />
                             )}
                           </div>
-                          <div className="atelier-mono text-[11px] text-[#595247] truncate">
+                          <div className="atelier-mono text-[11px] text-[#475569] truncate">
                             {p.email}
                             {p.phoneNumber ? ` · ${p.phoneNumber}` : ""}
                           </div>
                           {p.latestArchetype && (
-                            <div className="text-[11px] text-[#8C4A32] truncate mt-0.5">
+                            <div className="text-[11px] text-[#0F6E6A] truncate mt-0.5">
                               {p.latestArchetype}
                             </div>
                           )}
@@ -261,10 +261,10 @@ export function ProfilesListClient({
                     </td>
 
                     <td className="px-5 py-4 whitespace-nowrap">
-                      <div className="font-medium text-[#201E1B]">
+                      <div className="font-medium text-[#0F172A]">
                         {p.college || (p.ageYears !== null ? `${p.ageYears} yrs · ${p.gender}` : "—")}
                       </div>
-                      <div className="atelier-mono text-[10px] text-[#595247]">
+                      <div className="atelier-mono text-[10px] text-[#475569]">
                         {p.semester || p.branch
                           ? [p.semester, p.branch].filter(Boolean).join(" · ")
                           : p.birthDate
@@ -279,14 +279,14 @@ export function ProfilesListClient({
                         {p.adminTags.slice(0, 2).map((tag) => (
                           <span
                             key={tag}
-                            className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[#EBE4D6] text-[10px] atelier-mono text-[#201E1B]"
+                            className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[#EFF3F6] text-[10px] atelier-mono text-[#0F172A]"
                           >
-                            <Tag className="h-2.5 w-2.5 text-[#8C4A32]" />
+                            <Tag className="h-2.5 w-2.5 text-[#0F6E6A]" />
                             {tag}
                           </span>
                         ))}
                         {p.adminTags.length > 2 && (
-                          <span className="atelier-mono text-[10px] text-[#595247]">
+                          <span className="atelier-mono text-[10px] text-[#475569]">
                             +{p.adminTags.length - 2}
                           </span>
                         )}
@@ -303,8 +303,8 @@ export function ProfilesListClient({
                               title={`${q.label}: ${done ? "Completed" : "Pending"}`}
                               className={`atelier-mono text-[10px] px-1.5 py-0.5 rounded border ${
                                 done
-                                  ? "bg-[#3D5A45]/12 text-[#3D5A45] border-[#3D5A45]/30 font-semibold"
-                                  : "bg-[#F5F1E8] text-[#595247]/60 border-[#D8D0C1]"
+                                  ? "bg-[#059669]/12 text-[#059669] border-[#059669]/30 font-semibold"
+                                  : "bg-[#F7F8FA] text-[#475569]/60 border-[#DCE3EA]"
                               }`}
                             >
                               {q.short}
@@ -312,17 +312,17 @@ export function ProfilesListClient({
                           );
                         })}
                       </div>
-                      <div className="atelier-mono text-[10px] text-[#595247] mt-1">
+                      <div className="atelier-mono text-[10px] text-[#475569] mt-1">
                         {p.totalAttempts} total {p.totalAttempts === 1 ? "attempt" : "attempts"}
                       </div>
                     </td>
 
                     <td className="px-5 py-4 whitespace-nowrap atelier-mono text-[11px]">
-                      <div className="text-[#201E1B]">
+                      <div className="text-[#0F172A]">
                         {p.loginCount} {p.loginCount === 1 ? "login" : "logins"}
                         {p.lastCountry ? ` · ${p.lastCountry}` : ""}
                       </div>
-                      <div className="text-[10px] text-[#595247]">
+                      <div className="text-[10px] text-[#475569]">
                         TOS v{p.tosVersion}
                       </div>
                     </td>
@@ -335,7 +335,7 @@ export function ProfilesListClient({
                             e.stopPropagation();
                             setDrawerProfileId(p.id);
                           }}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-[#D8D0C1] bg-[#FAF7F2] hover:bg-[#8C4A32] hover:text-[#FAF7F2] text-[#201E1B] text-[11px] font-medium transition-colors"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-[#DCE3EA] bg-[#FFFFFF] hover:bg-[#0F6E6A] hover:text-[#FFFFFF] text-[#0F172A] text-[11px] font-medium transition-colors"
                         >
                           <Eye className="h-3 w-3" />
                           Cockpit
@@ -343,7 +343,7 @@ export function ProfilesListClient({
                         <Link
                           href={`/admin/profiles/${p.id}`}
                           onClick={(e) => e.stopPropagation()}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded bg-[#201E1B] hover:bg-[#3A3631] text-[#FAF7F2] text-[11px] font-medium transition-colors"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded bg-[#0F172A] hover:bg-[#3A3631] text-[#FFFFFF] text-[11px] font-medium transition-colors"
                           title="Open Full Deep-Dive Page"
                         >
                           <span>Full</span>
@@ -361,7 +361,7 @@ export function ProfilesListClient({
 
       {/* Pagination */}
       {totalPages > 1 && (
-        <div className="flex items-center justify-between text-xs text-[#595247]">
+        <div className="flex items-center justify-between text-xs text-[#475569]">
           <span className="atelier-mono">
             Page {page} of {totalPages}
           </span>
@@ -372,7 +372,7 @@ export function ProfilesListClient({
               onClick={() =>
                 navigateWithParams(page - 1, searchQuery, statusFilter, genderFilter)
               }
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-[#D8D0C1] bg-[#FAF7F2] hover:bg-[#EBE4D6] disabled:opacity-40"
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-[#DCE3EA] bg-[#FFFFFF] hover:bg-[#EFF3F6] disabled:opacity-40"
             >
               <ChevronLeft className="h-3.5 w-3.5" />
               Prev
@@ -383,7 +383,7 @@ export function ProfilesListClient({
               onClick={() =>
                 navigateWithParams(page + 1, searchQuery, statusFilter, genderFilter)
               }
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-[#D8D0C1] bg-[#FAF7F2] hover:bg-[#EBE4D6] disabled:opacity-40"
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-[#DCE3EA] bg-[#FFFFFF] hover:bg-[#EFF3F6] disabled:opacity-40"
             >
               Next
               <ChevronRight className="h-3.5 w-3.5" />

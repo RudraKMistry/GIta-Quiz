@@ -51,7 +51,7 @@ export function TraitReportScreen({
     const shareUrl = shareToken
       ? `${window.location.origin}/share/${encodeURIComponent(shareToken)}`
       : `${window.location.origin}/s/${campaignSlug}`;
-    const text = `I just completed "${schema.title}" on GitaDarshan — ${result.archetypeTitle}! View my scorecard: ${shareUrl}`;
+    const text = `I just completed "${schema.title}" on Gita Quiz — ${result.archetypeTitle}! View my scorecard: ${shareUrl}`;
 
     if (typeof navigator !== "undefined" && navigator.share) {
       try {
@@ -79,7 +79,7 @@ export function TraitReportScreen({
 
   const badgeLabel = sharedView
     ? `${sharedView.sharerFirstName ? `${sharedView.sharerFirstName}'s Result` : "Shared Scorecard"}`
-    : "Your GitaDarshan Scorecard";
+    : "Your Gita Quiz Scorecard";
 
   return (
     <div className="w-full max-w-3xl mx-auto space-y-8 animate-in fade-in zoom-in-95 duration-300">
@@ -392,7 +392,7 @@ export function TraitReportScreen({
               Ready to test your knowledge of the Shrimad Bhagavad Gita?
             </p>
             <p className="text-xs text-charcoal-700">
-              Take the {schema.title} on GitaDarshan and unlock your own verse-by-verse scorecard.
+              Take the {schema.title} on Gita Quiz and unlock your own verse-by-verse scorecard.
             </p>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-3 w-full sm:w-auto">

@@ -15,11 +15,11 @@ export default async function HomePage() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <span className="h-9 w-9 rounded-lg bg-primary text-white flex items-center justify-center font-mono text-xs font-extrabold tracking-tight">
-              GD
+              GQ
             </span>
             <div className="leading-tight">
               <span className="block text-base font-serif font-bold tracking-tight text-charcoal-900">
-                GitaDarshan
+                Gita Quiz
               </span>
               <span className="block text-[11px] font-mono text-charcoal-500">
                 20 DEC 2026 • MAHAOTSAV QUIZ
@@ -64,7 +64,7 @@ export default async function HomePage() {
               </div>
 
               <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-serif font-bold tracking-tight text-charcoal-900 leading-[1.15]">
-                Shrimad Bhagavad Gita Mahotsav Quiz
+                Shrimad Bhagavad Gita Quiz
               </h1>
 
               <p className="text-sm sm:text-base text-charcoal-700 leading-relaxed">

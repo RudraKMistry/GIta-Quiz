@@ -89,23 +89,23 @@ export function DossierDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-[#201E1B]/45"
+      className="fixed inset-0 z-50 flex justify-end bg-[#0F172A]/45"
       role="dialog"
       aria-modal="true"
       aria-label="Person Intelligence Dossier Drawer"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-4xl bg-[#F5F1E8] border-l border-[#D8D0C1] h-full flex flex-col shadow-2xl overflow-hidden"
+        className="w-full max-w-4xl bg-[#F7F8FA] border-l border-[#DCE3EA] h-full flex flex-col shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Sticky Drawer Header */}
         <div className="atelier-shelf border-b px-5 sm:px-7 py-4 flex flex-wrap items-center justify-between gap-3 shrink-0 atelier-no-print">
           <div className="min-w-0">
-            <span className="atelier-mono text-[10px] uppercase tracking-[0.14em] text-[#8C4A32] font-semibold block">
+            <span className="atelier-mono text-[10px] uppercase tracking-[0.14em] text-[#0F6E6A] font-semibold block">
               Person Dossier Cockpit
             </span>
-            <h2 className="atelier-display text-lg sm:text-xl font-semibold text-[#201E1B] truncate">
+            <h2 className="atelier-display text-lg sm:text-xl font-semibold text-[#0F172A] truncate">
               {dossier ? dossier.profile.fullName : "Loading Dossier…"}
             </h2>
           </div>
@@ -114,36 +114,36 @@ export function DossierDrawer({
             <a
               href={`/api/admin/profiles/${profileId}/export?format=csv`}
               download
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-[#D8D0C1] bg-[#FAF7F2] hover:bg-[#EBE4D6] text-xs font-medium text-[#201E1B]"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-[#DCE3EA] bg-[#FFFFFF] hover:bg-[#EFF3F6] text-xs font-medium text-[#0F172A]"
               title="Export person dossier as CSV"
             >
-              <Download className="h-3.5 w-3.5 text-[#8C4A32]" />
+              <Download className="h-3.5 w-3.5 text-[#0F6E6A]" />
               <span className="atelier-mono text-[11px]">CSV</span>
             </a>
 
             <a
               href={`/api/admin/profiles/${profileId}/export?format=json`}
               download
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-[#D8D0C1] bg-[#FAF7F2] hover:bg-[#EBE4D6] text-xs font-medium text-[#201E1B]"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-[#DCE3EA] bg-[#FFFFFF] hover:bg-[#EFF3F6] text-xs font-medium text-[#0F172A]"
               title="Export person dossier as JSON"
             >
-              <FileJson className="h-3.5 w-3.5 text-[#595247]" />
+              <FileJson className="h-3.5 w-3.5 text-[#475569]" />
               <span className="atelier-mono text-[11px]">JSON</span>
             </a>
 
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-[#D8D0C1] bg-[#FAF7F2] hover:bg-[#EBE4D6] text-xs font-medium text-[#201E1B]"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-[#DCE3EA] bg-[#FFFFFF] hover:bg-[#EFF3F6] text-xs font-medium text-[#0F172A]"
               title="Print dossier"
             >
-              <Printer className="h-3.5 w-3.5 text-[#595247]" />
+              <Printer className="h-3.5 w-3.5 text-[#475569]" />
               <span className="hidden sm:inline atelier-mono text-[11px]">Print</span>
             </button>
 
             <Link
               href={`/admin/profiles/${profileId}?view=all`}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-[#8C4A32]/40 bg-[#FAF7F2] hover:bg-[#8C4A32] hover:text-[#FAF7F2] text-xs font-medium text-[#8C4A32] transition-colors"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-[#0F6E6A]/40 bg-[#FFFFFF] hover:bg-[#0F6E6A] hover:text-[#FFFFFF] text-xs font-medium text-[#0F6E6A] transition-colors"
               title="Open full All Info view"
             >
               <Layers className="h-3.5 w-3.5" />
@@ -152,7 +152,7 @@ export function DossierDrawer({
 
             <Link
               href={`/admin/profiles/${profileId}`}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-[#201E1B] hover:bg-[#3A3631] text-[#FAF7F2] text-xs font-medium transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-[#0F172A] hover:bg-[#3A3631] text-[#FFFFFF] text-xs font-medium transition-colors"
             >
               <span>Deep-Dive</span>
               <ExternalLink className="h-3 w-3" />
@@ -162,7 +162,7 @@ export function DossierDrawer({
               type="button"
               onClick={onClose}
               aria-label="Close dossier drawer"
-              className="p-1.5 rounded border border-[#D8D0C1] bg-[#FAF7F2] hover:bg-[#EBE4D6] text-[#595247] hover:text-[#201E1B]"
+              className="p-1.5 rounded border border-[#DCE3EA] bg-[#FFFFFF] hover:bg-[#EFF3F6] text-[#475569] hover:text-[#0F172A]"
             >
               <X className="h-4 w-4" />
             </button>
@@ -174,22 +174,22 @@ export function DossierDrawer({
           {loading && (
             <ApertureReveal className="py-20 flex flex-col items-center justify-center gap-4 text-center">
               <ApertureIrisMark size={48} label="Loading Dossier" />
-              <p className="atelier-mono text-xs text-[#595247]">
+              <p className="atelier-mono text-xs text-[#475569]">
                 Synthesizing behavioral signals &amp; forensics…
               </p>
             </ApertureReveal>
           )}
 
           {!loading && error && (
-            <ApertureReveal className="atelier-card p-6 space-y-3 border-[#B33F32]/40">
-              <div className="flex items-center gap-2 text-[#B33F32] font-semibold text-sm">
+            <ApertureReveal className="atelier-card p-6 space-y-3 border-[#DC2626]/40">
+              <div className="flex items-center gap-2 text-[#DC2626] font-semibold text-sm">
                 <AlertTriangle className="h-4 w-4" />
                 <span>{error}</span>
               </div>
               <button
                 type="button"
                 onClick={() => fetchDossier(profileId)}
-                className="px-3 py-1.5 rounded bg-[#8C4A32] text-[#FAF7F2] text-xs font-medium"
+                className="px-3 py-1.5 rounded bg-[#0F6E6A] text-[#FFFFFF] text-xs font-medium"
               >
                 Retry
               </button>
