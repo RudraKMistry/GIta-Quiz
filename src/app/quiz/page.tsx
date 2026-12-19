@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft, Check, User } from "lucide-react";
 import { getCachedCampaignBySlug } from "@/lib/campaigns-cache";
+import { db } from "@/lib/db";
 import { GITA_QUIZ_SCHEMA, GITA_QUIZ_SLUG } from "@/lib/gita-quiz-schema";
 import { getAuthenticatedRespondent, serializeClientProfile } from "@/lib/respondent-auth";
 import { WizardContainer } from "@/components/survey/WizardContainer";
@@ -14,6 +15,23 @@ export default async function QuizPage() {
   const authUser = await getAuthenticatedRespondent();
   if (!authUser) {
     redirect("/");
+  }
+
+  const existingSubmission = await db.response.findFirst({
+    where: {
+      campaign: { slug: GITA_QUIZ_SLUG },
+      OR: [
+        { profileId: authUser.id },
+        ...(authUser.phoneNumber
+          ? [{ profile: { phoneNumber: authUser.phoneNumber } }]
+          : []),
+      ],
+    },
+    select: { id: true },
+  });
+
+  if (existingSubmission) {
+    redirect("/thank-you");
   }
 
   const clientProfile = serializeClientProfile(authUser);

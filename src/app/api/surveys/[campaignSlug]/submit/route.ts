@@ -200,15 +200,24 @@ export async function POST(
     const integrityFlagsJson = JSON.stringify(integrityReport);
     const detailedLogs = buildDetailedAnswerLogs(parsedSchema, answers);
 
-    // 7. Atomic Transaction: Persist Response & Full Logs + Immutable Consent Log
+    // 7. Atomic Transaction: Enforce Single Attempt + Persist Response & Consent Log
     const result = await db.$transaction(async (tx) => {
-      const priorAttempts = await tx.response.count({
+      const existingSubmission = await tx.response.findFirst({
         where: {
           campaignId: campaign.id,
-          profileId: authUser.id,
+          OR: [
+            { profileId: authUser.id },
+            ...(authUser.phoneNumber
+              ? [{ profile: { phoneNumber: authUser.phoneNumber } }]
+              : []),
+          ],
         },
+        select: { id: true },
       });
-      const attemptNumber = priorAttempts + 1;
+
+      if (existingSubmission) {
+        return { alreadySubmitted: true as const };
+      }
 
       const responseRecord = await tx.response.create({
         data: {
@@ -220,7 +229,7 @@ export async function POST(
           completionSec,
           startedAt,
           stepDurationsJson,
-          attemptNumber,
+          attemptNumber: 1,
           integrityFlagsJson,
           ipHash,
           country: geo.country,
@@ -242,6 +251,7 @@ export async function POST(
       });
 
       return {
+        alreadySubmitted: false as const,
         responseId: responseRecord.id,
         consentId: consentRecord.id,
         referenceId: responseRecord.respondentRef,
@@ -249,6 +259,16 @@ export async function POST(
         tcChecksum: consentRecord.tcChecksum,
       };
     });
+
+    if (result.alreadySubmitted) {
+      return NextResponse.json(
+        {
+          error: "You have already submitted this quiz. Only one attempt is allowed.",
+          code: "ALREADY_SUBMITTED",
+        },
+        { status: 409 }
+      );
+    }
 
     // 8. Return Verified Submission Receipt
     return NextResponse.json(

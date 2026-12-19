@@ -350,6 +350,12 @@ export function WizardContainer({
       }
 
       if (!response.ok) {
+        if (response.status === 409 && data.code === "ALREADY_SUBMITTED") {
+          sessionStorage.removeItem(storageKey);
+          router.push("/thank-you");
+          return;
+        }
+
         const isAuthOrConsentIssue =
           (response.status === 401 && data.code === "AUTH_REQUIRED") ||
           (response.status === 400 && data.code === "CONSENT_REQUIRED") ||
@@ -527,7 +533,6 @@ export function WizardContainer({
             shareToken={submissionReceipt.shareToken}
             consentedAt={submissionReceipt.consentedAt}
             tcChecksum={submissionReceipt.tcChecksum}
-            onRetake={handleResetDraft}
           />
           <ConfirmDialog
             isOpen={isResetDialogOpen}

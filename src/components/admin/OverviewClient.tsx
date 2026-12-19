@@ -16,7 +16,6 @@ export interface AdminResultRow {
   totalQuestions: number | null;
   percentage: number | null;
   completionSec: number;
-  attemptNumber: number;
   createdAt: string;
 }
 

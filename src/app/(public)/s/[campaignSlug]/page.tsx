@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCachedCampaignBySlug } from "@/lib/campaigns-cache";
+import { db } from "@/lib/db";
 import { WizardContainer } from "@/components/survey/WizardContainer";
 import { ProfileHeaderButton } from "@/components/profile/ProfileHeaderButton";
 import { SurveySchemaDefinition } from "@/types/survey";
@@ -33,6 +34,23 @@ export default async function SurveyPage({ params }: SurveyPageProps) {
     campaignSlug === "demo-demographics" || campaignSlug === "gita-quiz"
       ? GITA_QUIZ_SLUG
       : campaignSlug;
+
+  const existingSubmission = await db.response.findFirst({
+    where: {
+      campaign: { slug: resolvedSlug },
+      OR: [
+        { profileId: authUser.id },
+        ...(authUser.phoneNumber
+          ? [{ profile: { phoneNumber: authUser.phoneNumber } }]
+          : []),
+      ],
+    },
+    select: { id: true },
+  });
+
+  if (existingSubmission) {
+    redirect("/thank-you");
+  }
 
   // 1. Resolve Campaign Record from Cached Storage
   const campaign = await getCachedCampaignBySlug(resolvedSlug);

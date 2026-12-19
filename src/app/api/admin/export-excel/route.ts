@@ -36,7 +36,6 @@ export async function GET(request: NextRequest) {
         respondentRef: true,
         answersJson: true,
         completionSec: true,
-        attemptNumber: true,
         createdAt: true,
         campaign: {
           select: {
@@ -70,7 +69,6 @@ export async function GET(request: NextRequest) {
       "Total Questions",
       "Percentage",
       "Time Taken (sec)",
-      "Attempt",
       "Submitted At (UTC)",
     ];
 
@@ -118,7 +116,6 @@ export async function GET(request: NextRequest) {
         totalQuestions,
         percentage,
         row.completionSec,
-        row.attemptNumber,
         row.createdAt.toISOString(),
       ];
 

@@ -12,6 +12,7 @@ import {
 } from "@/lib/respondent-auth";
 import { extractAcceptLanguage, extractGeoHeaders } from "@/lib/request-forensics";
 import { ParticipantEntrySchema } from "@/lib/schema";
+import { GITA_QUIZ_SLUG } from "@/lib/gita-quiz-schema";
 
 export async function POST(request: NextRequest) {
   try {
@@ -68,6 +69,8 @@ export async function POST(request: NextRequest) {
       select: { id: true, status: true },
     });
 
+    const normalizedPhone = number.trim();
+
     if (existing?.status === "SUSPENDED") {
       return NextResponse.json(
         {
@@ -78,7 +81,42 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const profile = existing
+    const phoneAlreadySubmitted = await db.response.findFirst({
+      where: {
+        campaign: { slug: GITA_QUIZ_SLUG },
+        profile: { phoneNumber: normalizedPhone },
+        ...(existing ? { NOT: { profileId: existing.id } } : {}),
+      },
+      select: { id: true },
+    });
+
+    if (phoneAlreadySubmitted) {
+      return NextResponse.json(
+        {
+          error:
+            "This phone number has already been used to complete the quiz. Only one attempt is allowed.",
+          code: "ALREADY_SUBMITTED",
+        },
+        { status: 409 }
+      );
+    }
+
+    const existingEmailSubmission = existing
+      ? await db.response.findFirst({
+          where: {
+            campaign: { slug: GITA_QUIZ_SLUG },
+            profileId: existing.id,
+          },
+          select: { id: true },
+        })
+      : null;
+
+    const profile = existingEmailSubmission
+      ? await db.respondentProfile.findUniqueOrThrow({
+          where: { id: existing!.id },
+          select: SAFE_RESPONDENT_SELECT,
+        })
+      : existing
       ? await db.respondentProfile.update({
           where: { id: existing.id },
           data: {
@@ -142,6 +180,7 @@ export async function POST(request: NextRequest) {
     const res = NextResponse.json(
       {
         success: true,
+        alreadySubmitted: Boolean(existingEmailSubmission),
         profile: serializeClientProfile(profile),
       },
       { status: existing ? 200 : 201 }

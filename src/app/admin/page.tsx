@@ -26,7 +26,6 @@ export default async function AdminDashboardPage() {
     id: string;
     answersJson: string;
     completionSec: number;
-    attemptNumber: number;
     createdAt: Date;
     profileId: string | null;
     campaign: { schemaJson: string } | null;
@@ -48,7 +47,6 @@ export default async function AdminDashboardPage() {
         id: true,
         answersJson: true,
         completionSec: true,
-        attemptNumber: true,
         createdAt: true,
         profileId: true,
         campaign: {
@@ -131,7 +129,6 @@ export default async function AdminDashboardPage() {
       totalQuestions: computed?.quizScore?.totalQuestions ?? null,
       percentage: computed?.quizScore?.accuracyPct ?? null,
       completionSec: r.completionSec,
-      attemptNumber: r.attemptNumber,
       createdAt: r.createdAt.toISOString(),
     };
   });

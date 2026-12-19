@@ -19,6 +19,7 @@ interface ParticipantEntryFormProps {
 
 interface ApiResponse {
   error?: string;
+  alreadySubmitted?: boolean;
   profile?: UserProfile;
   details?: {
     fieldErrors?: Record<string, string[] | undefined>;
@@ -120,7 +121,7 @@ export function ParticipantEntryForm({ initialValues }: ParticipantEntryFormProp
         saveStoredProfile(data.profile, true);
       }
 
-      router.push("/quiz");
+      router.push(data.alreadySubmitted ? "/thank-you" : "/quiz");
     } catch (err: unknown) {
       setFormError(
         err instanceof Error ? err.message : "Network error. Please try again."
