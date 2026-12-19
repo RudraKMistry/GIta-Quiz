@@ -56,7 +56,7 @@ export function FestivalHeader({
               Karnavati Vibhag
             </span>
           </div>
-          <div className="h-11 w-11 sm:h-16 sm:w-16 rounded-xl sm:rounded-2xl overflow-hidden border-2 border-[#E2A134] bg-[#FDECC8] shrink-0 shadow-sm p-0.5">
+          <div className="h-11 w-11 sm:h-16 sm:w-16 rounded-xl sm:rounded-2xl overflow-hidden border-2 border-[#E2A134] bg-white shrink-0 shadow-sm p-1">
             <img
               src={vkLogo.src}
               alt="Vivekananda Kendra Logo"

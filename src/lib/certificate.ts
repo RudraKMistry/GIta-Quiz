@@ -11,7 +11,8 @@ export const CERTIFICATE_MIN_PERCENT = 70;
  * Set NEXT_PUBLIC_IYF_GROUP_LINK in .env / Vercel or update this constant when ready.
  */
 export const IYF_GROUP_LINK =
-  process.env.NEXT_PUBLIC_IYF_GROUP_LINK?.trim() || "";
+  process.env.NEXT_PUBLIC_IYF_GROUP_LINK?.trim() ||
+  "https://chat.whatsapp.com/KwdmO01VA2l8OnY8VrC9Gx?s=cl&p=a&iam=2";
 
 export function isVgecCollege(college: string | null | undefined): boolean {
   if (!college || typeof college !== "string") {
