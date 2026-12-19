@@ -1,0 +1,144 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum ProfileStatus {
+  ACTIVE
+  FLAGGED
+  SUSPENDED
+}
+
+model Campaign {
+  id          String       @id @default(cuid())
+  slug        String       @unique
+  title       String
+  description String?
+  isActive    Boolean      @default(true)
+  tcVersion   String       @default("1.0.0")
+  tcContent   String       // Full Markdown or legal text of Terms & Conditions
+  schemaJson  String       // Declarative JSON structure of questions & step flow
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  responses   Response[]
+  consents    ConsentLog[]
+
+  @@index([slug])
+}
+
+model RespondentProfile {
+  id                 String        @id @default(cuid())
+  profileToken       String        @unique // Client-held identifier tying submissions to one participant
+  firstName          String        @default("")
+  middleName         String        @default("")
+  lastName           String        @default("")
+  fullName           String
+  phoneNumber        String        @default("")
+  email              String        @unique
+  address            String        @default("")
+  college            String        @default("")
+  semester           String        @default("")
+  branch             String        @default("")
+  birthDate          String        @default("")
+  gender             String        @default("")
+  notes              String?
+  passwordHash       String        @default("")
+  recoveryCodeHash   String?
+  tosAccepted        Boolean       @default(true)
+  tosVersion         String        @default("none")
+  tosChecksum        String        @default("")
+  tosIpHash          String        @default("")
+  tosUserAgent       String        @default("")
+  tosAgreedAt        DateTime      @default(now())
+  lastLoginAt        DateTime?
+  loginCount         Int           @default(0)
+  lastRecoveredAt    DateTime?
+  lastLoginIpHash    String?
+  lastCountry        String?
+  lastRegion         String?
+  lastUserAgent      String?
+  lastAcceptLanguage String?
+  status             ProfileStatus @default(ACTIVE)
+  isVerified         Boolean       @default(false)
+  adminTags          String        @default("[]")
+  adminNotes         String?
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+  responses          Response[]
+
+  @@index([email])
+  @@index([fullName])
+  @@index([phoneNumber])
+  @@index([college])
+  @@index([status])
+  @@index([lastLoginIpHash])
+  @@index([tosIpHash])
+}
+
+model Response {
+  id             String             @id @default(cuid())
+  campaignId     String
+  campaign       Campaign           @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  profileId      String?
+  profile        RespondentProfile? @relation(fields: [profileId], references: [id], onDelete: SetNull)
+  answersJson    String             // Serialized validated respondent answers
+  answerLogsJson String?            // Full question-by-question log with exact option labels for admin
+  respondentRef      String?            // Optional pseudonymous tracking identifier
+  completionSec      Int                // Time spent in seconds to complete
+  startedAt          DateTime?
+  stepDurationsJson  String?
+  attemptNumber      Int                @default(1)
+  integrityFlagsJson String?
+  ipHash             String?
+  country            String?
+  region             String?
+  userAgent          String?
+  createdAt          DateTime           @default(now())
+  consent            ConsentLog?
+
+  @@index([campaignId, createdAt])
+  @@index([profileId, createdAt])
+  @@index([profileId, campaignId, attemptNumber])
+  @@index([ipHash])
+}
+
+model ConsentLog {
+  id         String   @id @default(cuid())
+  campaignId String
+  campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  responseId String   @unique
+  response   Response @relation(fields: [responseId], references: [id], onDelete: Cascade)
+  tcVersion  String   // Exact T&C version agreed to
+  tcChecksum String   // SHA-256 hash of T&C text at time of acceptance
+  ipHash     String   // Anonymized/hashed IP address for audit verification
+  userAgent  String   // Client user agent string
+  agreedAt   DateTime @default(now())
+
+  @@index([campaignId, tcChecksum])
+}
+
+model AdminUser {
+  id           String    @id @default(cuid())
+  username     String    @unique
+  passwordHash String
+  role         String    @default("ADMIN")
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+}
+
+model AdminAuditLog {
+  id          String   @id @default(cuid())
+  adminActor  String
+  action      String
+  targetType  String
+  targetId    String
+  detailsJson String?
+  ipHash      String?
+  createdAt   DateTime @default(now())
+
+  @@index([targetType, targetId, createdAt])
+}
