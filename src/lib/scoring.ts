@@ -1680,7 +1680,7 @@ export function calculatePsychometrics(
 
   // 6. SHRIMAD BHAGAVAD GITA QUIZ SCORING
   if (testType === "gita_quiz") {
-    const SECTION_COLORS = ["#0F6E6A", "#D97706", "#059669", "#0284C7", "#7C3AED"];
+    const SECTION_COLORS = ["#82180E", "#C87A19", "#047857", "#A92D17", "#6E1919"];
     let totalQuestions = 0;
     let correctCount = 0;
     let weightedEarned = 0;

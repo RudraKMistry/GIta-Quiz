@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { resolveSchemaForAnswers } from "@/lib/gita-quiz-schema";
 import { calculatePsychometrics } from "@/lib/scoring";
 import { verifyShareToken } from "@/lib/share-token";
 import type { PsychometricResult, SurveySchemaDefinition } from "@/types/survey";
@@ -73,7 +74,8 @@ export async function getSharedResultByToken(
 
   let computed: PsychometricResult | null = null;
   try {
-    computed = calculatePsychometrics(parsedSchema, parsedAnswers);
+    const activeSchema = resolveSchemaForAnswers(parsedSchema, parsedAnswers);
+    computed = calculatePsychometrics(activeSchema, parsedAnswers);
   } catch {
     computed = null;
   }

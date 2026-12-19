@@ -190,6 +190,8 @@ export const SurveySubmissionSchema = z.object({
   campaignSlug: z.string().min(1, "The survey link name is missing."),
   answers: z.record(z.any()),
   completionSec: z.number().int().min(0, "The time taken must be a whole number of seconds (0 or more)."),
+  timedOut: z.boolean().optional(),
+  previewMode: z.string().optional(),
   consent: ConsentSubmissionSchema.optional(),
   profile: z.any().optional(),
   psychometrics: z.any().optional(),

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { SurveySchemaDefinition, PsychometricResult } from "@/types/survey";
@@ -22,6 +22,7 @@ import {
   AlertCircle,
   ArrowLeft,
   ArrowRight,
+  Clock,
   Loader2,
   RotateCcw,
   ShieldCheck,
@@ -32,6 +33,8 @@ interface WizardContainerProps {
   schema: SurveySchemaDefinition;
   initialProfile?: UserProfile | null;
   redirectToThankYou?: boolean;
+  initialRemainingSec?: number;
+  previewMode?: string;
   onComplete?: (answers: Record<string, unknown>, durationSec: number) => void;
 }
 
@@ -73,6 +76,8 @@ export function WizardContainer({
   schema,
   initialProfile = null,
   redirectToThankYou = true,
+  initialRemainingSec = 900,
+  previewMode,
   onComplete,
 }: WizardContainerProps) {
   const router = useRouter();
@@ -84,6 +89,13 @@ export function WizardContainer({
   const [stepEnterMs, setStepEnterMs] = useState<number>(() => Date.now());
   const [stepDurationsMs, setStepDurationsMs] = useState<Record<string, number>>({});
   const [isLoaded, setIsLoaded] = useState(false);
+
+  // Authoritative 15-minute / 4:00 PM IST timer state
+  const [secondsLeft, setSecondsLeft] = useState<number>(initialRemainingSec);
+  const deadlineMsRef = useRef<number>(Date.now() + initialRemainingSec * 1000);
+  const autoSubmittedRef = useRef<boolean>(false);
+  const answersRef = useRef<Record<string, unknown>>(answers);
+  answersRef.current = answers;
 
   // Submission States
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -294,6 +306,55 @@ export function WizardContainer({
   const isFirstStep = currentStepIndex === 0;
   const isLastStep = steps.length > 0 && currentStepIndex === steps.length - 1;
 
+  const submitSurveyRef = useRef<
+    ((d?: Record<string, number>, timedOut?: boolean) => Promise<void>) | null
+  >(null);
+
+  // Synchronize 15-minute quiz timer with server cookie and auto-submit on expiry
+  useEffect(() => {
+    if (submissionReceipt) return;
+    let cancelled = false;
+
+    const syncTimer = async () => {
+      try {
+        const query = previewMode ? `?preview=${encodeURIComponent(previewMode)}` : "";
+        const res = await fetch(`/api/quiz/session${query}`, { method: "POST" });
+        if (res.ok && !cancelled) {
+          const data = (await res.json()) as {
+            remainingSec?: number;
+            quizStartedAtMs?: number | null;
+          };
+          if (typeof data.remainingSec === "number") {
+            deadlineMsRef.current = Date.now() + data.remainingSec * 1000;
+            setSecondsLeft(data.remainingSec);
+          }
+          if (typeof data.quizStartedAtMs === "number") {
+            setStartedAtMs(data.quizStartedAtMs);
+          }
+        }
+      } catch {
+        // Keep client timer active if network hiccups
+      }
+    };
+
+    void syncTimer();
+
+    const intervalId = window.setInterval(() => {
+      if (cancelled) return;
+      const left = Math.max(0, Math.ceil((deadlineMsRef.current - Date.now()) / 1000));
+      setSecondsLeft(left);
+      if (left <= 0 && !autoSubmittedRef.current && submitSurveyRef.current) {
+        autoSubmittedRef.current = true;
+        void submitSurveyRef.current(undefined, true);
+      }
+    }, 1000);
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(intervalId);
+    };
+  }, [previewMode, submissionReceipt]);
+
   const handleAnswerChange = useCallback((questionId: string, value: unknown) => {
     setAnswers((prev) => ({ ...prev, [questionId]: value }));
     setErrors((prev) => {
@@ -306,16 +367,20 @@ export function WizardContainer({
     });
   }, []);
 
-  const submitSurvey = async (accumulatedDurationsMs?: Record<string, number>) => {
+  const submitSurvey = async (
+    accumulatedDurationsMs?: Record<string, number>,
+    timedOutSubmission: boolean = false
+  ) => {
     if (isSubmitting) return;
     setIsSubmitting(true);
     setSubmitError(null);
     setRequiresAuthRedirect(false);
 
     try {
+      const latestAnswers = timedOutSubmission ? answersRef.current : answers;
       const now = Date.now();
       const completionSec = Math.max(1, Math.round((now - startedAtMs) / 1000));
-      const calculatedPsychometrics = calculatePsychometrics(schema, answers);
+      const calculatedPsychometrics = calculatePsychometrics(schema, latestAnswers);
 
       const durationsSource = accumulatedDurationsMs ?? stepDurationsMs;
       const stepDurations: Record<string, number> = {};
@@ -327,8 +392,10 @@ export function WizardContainer({
 
       const payload = {
         campaignSlug,
-        answers,
+        answers: latestAnswers,
         completionSec,
+        timedOut: timedOutSubmission,
+        previewMode,
         psychometrics: calculatedPsychometrics,
         telemetry: {
           startedAt: new Date(startedAtMs).toISOString(),
@@ -420,6 +487,8 @@ export function WizardContainer({
       setIsSubmitting(false);
     }
   };
+
+  submitSurveyRef.current = submitSurvey;
 
   const handleNext = async () => {
     if (!currentStep || isSubmitting) return;
@@ -591,11 +660,38 @@ export function WizardContainer({
     0
   );
 
+  const formattedTime = `${String(Math.floor(secondsLeft / 60)).padStart(2, "0")}:${String(
+    secondsLeft % 60
+  ).padStart(2, "0")}`;
+  const isTimeLow = secondsLeft <= 180;
+
   return (
-    <>
+    <div className="space-y-5">
+      {/* Live 15-Minute Countdown & 4:00 PM IST Window Ribbon */}
+      <div className="vibe-card rounded-2xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 border-l-4 border-l-primary">
+        <div>
+          <span className="text-xs font-extrabold uppercase tracking-widest text-primary block">
+            Gita Jayanti Live Quiz · {totalQuestionsAll} Questions
+          </span>
+          <p className="text-xs text-charcoal-500">
+            Auto-submits when your <strong>15:00 timer</strong> finishes or when the event closes at <strong>4:00 PM IST</strong>.
+          </p>
+        </div>
+        <div
+          className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full border-2 font-mono text-sm font-extrabold tabular-nums ${
+            isTimeLow
+              ? "border-[#F6C453] bg-primary text-[#FFFDF7] animate-pulse"
+              : "border-[#E2A134] bg-[#240D07] text-[#FFE49E]"
+          }`}
+        >
+          <Clock className="h-4 w-4" />
+          <span>{formattedTime} remaining</span>
+        </div>
+      </div>
+
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
       {/* Left Context & Question-Status Rail (4 Cols on Desktop) */}
-      <aside className="lg:col-span-4 lg:sticky lg:top-24 bg-surface border border-border rounded-lg p-5 sm:p-6 space-y-5 shadow-warm-sm">
+      <aside className="lg:col-span-4 lg:sticky lg:top-24 vibe-card rounded-3xl p-5 sm:p-6 space-y-5">
         <div className="space-y-2 border-b border-border pb-4">
           <div className="flex items-center justify-between gap-2">
             <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-primary">
@@ -609,7 +705,7 @@ export function WizardContainer({
                   type="button"
                   onClick={fillDevAnswers}
                   disabled={isSubmitting}
-                  className="px-2 py-0.5 rounded border border-primary/30 bg-primary-soft text-primary font-mono text-[11px] font-bold hover:bg-primary hover:text-white transition-colors disabled:opacity-50"
+                  className="btn-brass px-2.5 py-0.5 text-[11px] font-bold disabled:opacity-50"
                 >
                   Fill Answers
                 </button>
@@ -619,7 +715,7 @@ export function WizardContainer({
                 onClick={handleResetDraft}
                 disabled={isSubmitting}
                 aria-label="Clear answers and start over"
-                className="inline-flex items-center gap-1 text-xs text-charcoal-500 hover:text-charcoal-900 transition-colors disabled:opacity-50"
+                className="inline-flex items-center gap-1 text-xs text-charcoal-500 hover:text-primary transition-colors disabled:opacity-50"
               >
                 <RotateCcw className="h-3 w-3" />
                 <span>Reset</span>
@@ -714,13 +810,13 @@ export function WizardContainer({
       </aside>
 
       {/* Main Question Stage (8 Cols on Desktop) */}
-      <div className="lg:col-span-8 bg-surface border border-border rounded-lg shadow-warm-md overflow-hidden">
+      <div className="lg:col-span-8 vibe-card rounded-3xl overflow-hidden">
         <div className="divide-y divide-border">
           {currentQuestions.map((question, idx) => (
             <div key={question.id} className="p-5 sm:p-8 space-y-2">
-              <div className="font-mono text-[11px] font-bold uppercase tracking-wider text-primary">
+              <span className="inline-block px-3.5 py-0.5 rounded-full bg-terracotta-soft border border-border font-mono text-[11px] font-bold uppercase tracking-wider text-primary">
                 Question {questionOffset + idx + 1} of {totalQuestionsAll}
-              </div>
+              </span>
               <QuestionRenderer
                 question={question}
                 value={answers[question.id]}
@@ -756,16 +852,16 @@ export function WizardContainer({
         )}
 
         {/* Crisp Footer Controls */}
-        <div className="px-5 sm:px-8 py-4 bg-surface-muted border-t border-border flex flex-wrap items-center justify-between gap-3">
+        <div className="px-5 sm:px-8 py-4 bg-terracotta-soft border-t border-border flex flex-wrap items-center justify-between gap-3">
           <button
             type="button"
             onClick={handlePrev}
             disabled={isFirstStep || isSubmitting}
             aria-label="Go to previous step"
-            className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-md border text-sm font-semibold transition-colors ${
+            className={`btn-brass px-5 py-2.5 text-sm font-semibold ${
               isFirstStep
                 ? "opacity-0 pointer-events-none"
-                : "border-border-dark bg-surface text-charcoal-900 hover:bg-canvas disabled:opacity-50"
+                : "disabled:opacity-50"
             }`}
           >
             <ArrowLeft className="h-4 w-4" />
@@ -779,7 +875,7 @@ export function WizardContainer({
             aria-label={
               isLastStep ? "Finish and submit quiz" : "Go to next section"
             }
-            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-md bg-primary hover:bg-primary-hover active:bg-primary-active text-white text-sm font-bold shadow-warm-sm transition-colors disabled:opacity-70 disabled:cursor-wait ml-auto"
+            className="btn-uthsav px-7 py-3 text-sm font-extrabold disabled:opacity-70 disabled:cursor-wait ml-auto"
           >
             {isSubmitting ? (
               <>
@@ -788,7 +884,7 @@ export function WizardContainer({
               </>
             ) : (
               <>
-                <span>{isLastStep ? "Submit Quiz" : "Next Section"}</span>
+                <span>{isLastStep ? "❖ Submit Gita Quiz" : "Next Section"}</span>
                 <ArrowRight className="h-4 w-4" />
               </>
             )}
@@ -807,6 +903,6 @@ export function WizardContainer({
         onConfirm={confirmResetDraft}
         onCancel={() => setIsResetDialogOpen(false)}
       />
-    </>
+    </div>
   );
 }

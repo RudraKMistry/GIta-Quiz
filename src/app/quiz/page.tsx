@@ -1,17 +1,39 @@
 import React from "react";
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { ArrowLeft, Check, User } from "lucide-react";
+import { ArrowLeft, User } from "lucide-react";
+import { isAuthenticatedAdmin } from "@/lib/auth";
 import { getCachedCampaignBySlug } from "@/lib/campaigns-cache";
 import { db } from "@/lib/db";
-import { GITA_QUIZ_SCHEMA, GITA_QUIZ_SLUG } from "@/lib/gita-quiz-schema";
+import {
+  GITA_QUIZ_SLUG,
+  resolveCampaignQuizSchema,
+  selectQuizSchemaForParticipant,
+} from "@/lib/gita-quiz-schema";
+import {
+  computeRemainingQuizSeconds,
+  getQuizWindowPhase,
+  isQuizPreviewAllowed,
+  QUIZ_TIMER_COOKIE_NAME,
+  QUIZ_WINDOW_START_MS,
+  verifyQuizTimerToken,
+} from "@/lib/quiz-timing";
 import { getAuthenticatedRespondent, serializeClientProfile } from "@/lib/respondent-auth";
+import { FestivalHeader } from "@/components/layout/FestivalHeader";
+import { WaitingRoomClient } from "@/components/quiz/WaitingRoomClient";
+import { ClosedSorryView } from "@/components/quiz/ClosedSorryView";
 import { WizardContainer } from "@/components/survey/WizardContainer";
-import type { SurveySchemaDefinition } from "@/types/survey";
 
 export const dynamic = "force-dynamic";
 
-export default async function QuizPage() {
+interface QuizPageProps {
+  searchParams?: {
+    preview?: string | string[];
+  };
+}
+
+export default async function QuizPage({ searchParams }: QuizPageProps) {
   const authUser = await getAuthenticatedRespondent();
   if (!authUser) {
     redirect("/");
@@ -34,76 +56,99 @@ export default async function QuizPage() {
     redirect("/thank-you");
   }
 
+  const nowMs = Date.now();
+  const isAdmin = isAuthenticatedAdmin();
+  const allowPreview = isQuizPreviewAllowed(isAdmin);
+  const rawPreview = Array.isArray(searchParams?.preview)
+    ? searchParams?.preview[0]
+    : searchParams?.preview;
+  const phase = getQuizWindowPhase(nowMs, rawPreview, allowPreview);
+
+  if (phase === "waiting") {
+    return (
+      <div className="min-h-screen flex flex-col">
+        <FestivalHeader subtitle="Quiz Pavilion · Opens at 10:00 AM IST" />
+        <WaitingRoomClient
+          participantName={authUser.fullName}
+          windowStartMs={QUIZ_WINDOW_START_MS}
+          serverNowMs={nowMs}
+          allowPreview={allowPreview}
+        />
+      </div>
+    );
+  }
+
+  if (phase === "closed") {
+    return (
+      <div className="min-h-screen flex flex-col">
+        <FestivalHeader subtitle="Quiz Window Closed · 4:00 PM IST" />
+        <ClosedSorryView
+          participantName={authUser.fullName}
+          allowPreview={allowPreview}
+        />
+      </div>
+    );
+  }
+
   const clientProfile = serializeClientProfile(authUser);
   const campaign = await getCachedCampaignBySlug(GITA_QUIZ_SLUG);
 
-  let schema: SurveySchemaDefinition = GITA_QUIZ_SCHEMA;
-  if (campaign?.schemaJson) {
-    try {
-      const parsed = JSON.parse(campaign.schemaJson) as SurveySchemaDefinition;
-      if (parsed && Array.isArray(parsed.steps) && parsed.steps.length > 0) {
-        schema = parsed;
-      }
-    } catch {
-      schema = GITA_QUIZ_SCHEMA;
-    }
-  }
+  const baseSchema = resolveCampaignQuizSchema(
+    GITA_QUIZ_SLUG,
+    campaign?.schemaJson
+  );
+  const schema = selectQuizSchemaForParticipant(
+    baseSchema,
+    `${authUser.id}:${GITA_QUIZ_SLUG}`
+  );
+
+  const timerCookieVal = cookies().get(QUIZ_TIMER_COOKIE_NAME)?.value;
+  const timerPayload = verifyQuizTimerToken(timerCookieVal, authUser.id);
+  const remainingSec = computeRemainingQuizSeconds(
+    nowMs,
+    timerPayload?.startedAtMs ?? null,
+    phase
+  );
 
   return (
-    <div className="min-h-screen bg-canvas flex flex-col">
-      {/* Top Quiz Masthead + 3-Step Breadcrumb */}
-      <header className="sticky top-0 z-30 bg-surface/95 backdrop-blur-md border-b border-border">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-border bg-surface hover:bg-canvas text-xs font-semibold text-charcoal-700 transition-colors shrink-0"
-            >
+    <div className="min-h-screen flex flex-col">
+      <FestivalHeader
+        subtitle="Live Quiz · 20 Randomized Questions · 15-Minute Limit"
+        rightSlot={
+          <div className="flex items-center gap-2">
+            <Link href="/" className="btn-brass px-3 py-1.5 text-xs font-semibold">
               <ArrowLeft className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Edit Details</span>
+              <span>Edit Details</span>
             </Link>
-            <div className="flex items-center gap-2 min-w-0">
-              <span className="h-7 w-7 rounded bg-primary text-white flex items-center justify-center font-mono text-[11px] font-extrabold shrink-0">
-                GQ
-              </span>
-              <span className="font-serif text-sm sm:text-base font-bold text-charcoal-900 truncate">
-                Gita Quiz
-              </span>
-            </div>
           </div>
+        }
+      />
 
-          {/* 3-Step Progress Indicator */}
-          <nav aria-label="Quiz progress" className="hidden md:flex items-center gap-2 text-xs font-mono">
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-success font-semibold">
-              <Check className="h-3.5 w-3.5" />
-              <span>01 Info</span>
-            </span>
-            <span className="text-charcoal-300">/</span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-primary-soft text-primary font-bold border border-primary/25">
-              <span>02</span>
-              <span>Quiz</span>
-            </span>
-            <span className="text-charcoal-300">/</span>
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-charcoal-500">
-              <span>03</span>
-              <span>Thank You</span>
-            </span>
-          </nav>
-
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-canvas border border-border text-xs text-charcoal-900 max-w-[180px] sm:max-w-[230px] truncate">
-            <User className="h-3.5 w-3.5 text-primary shrink-0" />
-            <span className="font-semibold truncate">{clientProfile.fullName}</span>
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 pb-14 pt-2 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-charcoal-500">
+          <div className="inline-flex items-center gap-1.5 font-semibold text-charcoal-700">
+            <User className="h-3.5 w-3.5 text-primary" />
+            <span>{authUser.fullName}</span>
+            {authUser.college && (
+              <span className="text-charcoal-500 font-normal">
+                · {authUser.college}
+              </span>
+            )}
           </div>
+          {allowPreview && rawPreview === "open" && (
+            <span className="px-2.5 py-0.5 rounded-full bg-terracotta-soft border border-border text-[11px] font-bold text-primary">
+              Preview Mode Active
+            </span>
+          )}
         </div>
-      </header>
 
-      {/* Main 2-Zone Quiz Stage */}
-      <main className="flex-1 py-6 sm:py-10 px-4 sm:px-6 max-w-6xl w-full mx-auto">
         <WizardContainer
           campaignSlug={GITA_QUIZ_SLUG}
           schema={schema}
           initialProfile={clientProfile}
           redirectToThankYou={true}
+          initialRemainingSec={remainingSec}
+          previewMode={allowPreview ? rawPreview : undefined}
         />
       </main>
     </div>

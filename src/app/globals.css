@@ -3,25 +3,121 @@
 @tailwind utilities;
 
 :root {
-  --bg-canvas: #F7F8FA;
-  --bg-surface: #FFFFFF;
-  --bg-subtle: #EFF3F6;
-  --border-base: #DCE3EA;
-  --border-focus: #0F6E6A;
-  --accent-primary: #0F6E6A;
-  --accent-gold: #D97706;
-  --text-primary: #0F172A;
-  --text-secondary: #334155;
-  --text-muted: #64748B;
-  --status-success: #059669;
+  --bg-canvas: #FFF3D4;
+  --bg-surface: #FFFDF6;
+  --bg-subtle: #FCE8BC;
+  --border-base: #E0B263;
+  --border-focus: #82180E;
+  --accent-primary: #82180E;
+  --accent-gold: #E2A134;
+  --text-primary: #2B130B;
+  --text-secondary: #4A2A1B;
+  --text-muted: #6A3F29;
+  --status-success: #047857;
 }
 
 body {
-  background-color: var(--bg-canvas);
+  background: linear-gradient(180deg, #FFE4A8 0%, #FFF3D4 38%, #FCE7BC 100%);
   color: var(--text-primary);
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+.vibe-card {
+  background: rgba(255, 251, 240, 0.96);
+  border: 1.5px solid #E0B263;
+  box-shadow: 0 18px 42px -18px rgba(44, 15, 5, 0.28);
+}
+
+.vibe-header {
+  background: linear-gradient(90deg, #FFF0C8 0%, #FFE6AC 50%, #FFF0C8 100%);
+  border: 1.5px solid #E0B263;
+  box-shadow: 0 12px 32px -14px rgba(44, 15, 5, 0.24);
+}
+
+/* Sculpted Chariot Heritage Primary Button (Kurukshetra Sunburst) */
+.btn-uthsav {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  background: linear-gradient(135deg, #82180E 0%, #A92D17 55%, #5A0E07 100%);
+  color: #FFFDF7;
+  border: 2px solid #E2A134;
+  border-radius: 6px 18px 6px 18px;
+  box-shadow: 0 8px 22px -6px rgba(105, 22, 10, 0.55),
+    inset 0 1px 0 rgba(255, 232, 178, 0.45);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+}
+
+.btn-uthsav:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+  box-shadow: 0 12px 26px -6px rgba(105, 22, 10, 0.65);
+}
+
+.btn-uthsav:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.btn-brass {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background: #FFF1CC;
+  color: #2B130B;
+  border: 1.5px solid #E0B263;
+  border-radius: 14px 4px 14px 4px;
+  transition: all 0.15s ease;
+}
+
+.btn-brass:hover:not(:disabled) {
+  border-color: #C88A28;
+  background: #FFE8AF;
+  transform: translateY(-1px);
+}
+
+.shloka-ribbon {
+  background: linear-gradient(
+    90deg,
+    rgba(130, 24, 14, 0.96),
+    rgba(168, 43, 21, 0.96),
+    rgba(130, 24, 14, 0.96)
+  );
+  border-top: 2px solid #F6C453;
+  border-bottom: 2px solid #F6C453;
+  color: #FFE7A6;
+}
+
+.opt-tile {
+  background: #FFFDF7;
+  border: 1.5px solid #E0B263;
+  border-radius: 10px 18px 10px 18px;
+  transition: all 0.16s ease;
+}
+
+.opt-tile:hover {
+  border-color: #C88A28;
+  background: #FFF6DF;
+  transform: translateX(2px);
+}
+
+.opt-tile.selected {
+  background: #FCE6D8;
+  border: 2px solid #82180E;
+  box-shadow: 0 6px 18px -8px rgba(130, 24, 14, 0.4);
+}
+
+.diamond-badge {
+  transform: rotate(45deg);
+  border-radius: 4px;
+}
+
+.diamond-badge > span {
+  transform: rotate(-45deg);
 }
 
 ::-webkit-scrollbar {
@@ -30,14 +126,14 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #F7F8FA;
+  background: #FCE8BC;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #CBD5E1;
+  background: #C99746;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #94A3B8;
+  background: #82180E;
 }

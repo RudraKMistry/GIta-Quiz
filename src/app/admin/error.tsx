@@ -12,8 +12,8 @@ export default function AdminError({
   reset: () => void;
 }) {
   return (
-    <div className="min-h-screen bg-[#F7F8FA] text-[#0F172A] flex items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md bg-white border border-[#DCE3EA] border-t-4 border-t-[#0F6E6A] rounded-lg p-6 sm:p-8 shadow-sm space-y-5 text-center">
+    <div className="min-h-screen bg-[#FFF3D4] text-[#2B130B] flex items-center justify-center px-4 py-12">
+      <div className="w-full max-w-md vibe-card border-t-4 border-t-[#82180E] rounded-3xl p-6 sm:p-8 space-y-5 text-center">
         <div className="mx-auto h-12 w-12 rounded-full bg-[#FEF5E4] border border-[#D97706]/30 flex items-center justify-center text-[#D97706]">
           <AlertTriangle className="h-6 w-6" />
         </div>

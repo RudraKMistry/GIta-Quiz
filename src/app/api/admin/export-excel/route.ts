@@ -1,9 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isAuthenticatedAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { GITA_QUIZ_SCHEMA } from "@/lib/gita-quiz-schema";
+import {
+  GITA_QUIZ_SLUG,
+  resolveCampaignQuizSchema,
+  resolveSchemaForAnswers,
+} from "@/lib/gita-quiz-schema";
+import { isCertificateEligible } from "@/lib/certificate";
 import { calculatePsychometrics } from "@/lib/scoring";
-import type { PsychometricResult, SurveySchemaDefinition } from "@/types/survey";
+import type { PsychometricResult } from "@/types/survey";
 
 export const dynamic = "force-dynamic";
 
@@ -56,6 +61,11 @@ export async function GET(request: NextRequest) {
       },
     });
 
+    const certificateOnly =
+      request.nextUrl.searchParams.get("certificateOnly") === "1";
+    const minPctRaw = Number(request.nextUrl.searchParams.get("minPct") || "0");
+    const minPct = Number.isFinite(minPctRaw) && minPctRaw > 0 ? minPctRaw : 0;
+
     const headers = [
       "Sr No",
       "Name",
@@ -68,13 +78,15 @@ export async function GET(request: NextRequest) {
       "Marks",
       "Total Questions",
       "Percentage",
+      "Certificate Eligible",
       "Time Taken (sec)",
       "Submitted At (UTC)",
     ];
 
     const csvLines: string[] = [headers.map(escapeCsvCell).join(",")];
+    let exportedIndex = 0;
 
-    rows.forEach((row, index) => {
+    rows.forEach((row) => {
       let answers: Record<string, unknown> = {};
       try {
         answers = JSON.parse(row.answersJson) as Record<string, unknown>;
@@ -82,29 +94,36 @@ export async function GET(request: NextRequest) {
         answers = {};
       }
 
-      let schema: SurveySchemaDefinition = GITA_QUIZ_SCHEMA;
-      if (row.campaign?.schemaJson) {
-        try {
-          schema = JSON.parse(row.campaign.schemaJson) as SurveySchemaDefinition;
-        } catch {
-          schema = GITA_QUIZ_SCHEMA;
-        }
-      }
+      const baseSchema = resolveCampaignQuizSchema(
+        GITA_QUIZ_SLUG,
+        row.campaign?.schemaJson
+      );
+      const activeSchema = resolveSchemaForAnswers(baseSchema, answers);
 
       const computed =
-        calculatePsychometrics(schema, answers) ??
+        calculatePsychometrics(activeSchema, answers) ??
         (answers._psychometrics as PsychometricResult | undefined) ??
         null;
 
+      const accuracyPct = computed?.quizScore?.accuracyPct;
+      const eligible = isCertificateEligible(accuracyPct, row.profile?.college);
+
+      if (certificateOnly && !eligible) {
+        return;
+      }
+      if (minPct > 0 && (accuracyPct === undefined || accuracyPct < minPct)) {
+        return;
+      }
+
+      exportedIndex += 1;
       const marks = computed?.quizScore?.correctCount ?? "";
       const totalQuestions = computed?.quizScore?.totalQuestions ?? "";
-      const percentage =
-        computed?.quizScore?.accuracyPct !== undefined
-          ? `${computed.quizScore.accuracyPct}%`
-          : "";
+      const percentage = accuracyPct !== undefined ? `${accuracyPct}%` : "";
+      const certificateEligible =
+        accuracyPct !== undefined ? (eligible ? "Yes" : "No") : "";
 
       const cells = [
-        index + 1,
+        exportedIndex,
         row.profile?.fullName || "",
         row.profile?.phoneNumber || "",
         row.profile?.email || "",
@@ -115,6 +134,7 @@ export async function GET(request: NextRequest) {
         marks,
         totalQuestions,
         percentage,
+        certificateEligible,
         row.completionSec,
         row.createdAt.toISOString(),
       ];

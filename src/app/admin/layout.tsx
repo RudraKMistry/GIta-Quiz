@@ -30,7 +30,7 @@ export default function AdminLayout({
             href="/admin"
             className="flex items-center gap-2.5 shrink-0"
           >
-            <span className="h-8 w-8 rounded-lg bg-[#0F6E6A] text-white flex items-center justify-center font-mono text-xs font-extrabold tracking-tight">
+            <span className="h-8 w-8 rounded-lg bg-[#82180E] border border-[#E2A134] text-white flex items-center justify-center font-mono text-xs font-extrabold tracking-tight">
               GQ
             </span>
             <div className="leading-tight">
@@ -47,7 +47,7 @@ export default function AdminLayout({
             <a
               href="/api/admin/export-excel"
               download
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-[#0F6E6A] hover:bg-[#0B5552] text-white text-xs font-semibold transition-colors"
+              className="btn-uthsav px-3.5 py-2 text-xs font-semibold"
             >
               <FileSpreadsheet className="h-3.5 w-3.5" />
               <span>Export to Excel</span>

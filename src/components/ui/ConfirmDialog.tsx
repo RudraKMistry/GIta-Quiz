@@ -46,7 +46,7 @@ export function ConfirmDialog({
       onClick={onCancel}
     >
       <div
-        className="relative w-full max-w-md rounded-tactile border border-border bg-surface p-6 sm:p-7 shadow-warm-xl space-y-5 text-charcoal-900 animate-in zoom-in-95 duration-150"
+        className="relative w-full max-w-md vibe-card rounded-3xl p-6 sm:p-7 space-y-5 text-charcoal-900 animate-in zoom-in-95 duration-150"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">
@@ -91,18 +91,14 @@ export function ConfirmDialog({
           <button
             type="button"
             onClick={onCancel}
-            className="px-4 py-2.5 rounded-lg border border-border bg-canvas-subtle hover:bg-surface text-charcoal-800 text-xs sm:text-sm font-medium transition-colors"
+            className="btn-brass px-4 py-2.5 text-xs sm:text-sm font-semibold"
           >
             {cancelLabel}
           </button>
           <button
             type="button"
             onClick={onConfirm}
-            className={`px-5 py-2.5 rounded-lg text-white text-xs sm:text-sm font-semibold shadow-warm-sm transition-all ${
-              isDanger
-                ? "bg-terracotta hover:opacity-90"
-                : "bg-primary hover:bg-primary-hover active:bg-primary-active"
-            }`}
+            className="btn-uthsav px-5 py-2.5 text-xs sm:text-sm font-bold"
           >
             {confirmLabel}
           </button>

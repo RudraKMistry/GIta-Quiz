@@ -1,10 +1,23 @@
 import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
+import { isAuthenticatedAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { buildDetailedAnswerLogs } from "@/lib/answer-logs";
 import { invalidateCampaignCache } from "@/lib/campaigns-cache";
 import { evaluateSubmissionIntegrity } from "@/lib/integrity";
-import { GITA_QUIZ_SCHEMA, GITA_QUIZ_SLUG } from "@/lib/gita-quiz-schema";
+import {
+  GITA_QUIZ_SCHEMA,
+  GITA_QUIZ_SLUG,
+  resolveCampaignQuizSchema,
+  selectQuizSchemaForParticipant,
+} from "@/lib/gita-quiz-schema";
+import {
+  getQuizWindowPhase,
+  isQuizPreviewAllowed,
+  QUIZ_WINDOW_END_MS,
+  readQuizStartedAtFromRequest,
+  SUBMISSION_GRACE_MS,
+} from "@/lib/quiz-timing";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { extractGeoHeaders } from "@/lib/request-forensics";
 import {
@@ -116,7 +129,47 @@ export async function POST(
       );
     }
 
-    const { answers, completionSec, psychometrics, telemetry } = parseResult.data;
+    const {
+      answers,
+      completionSec: rawCompletionSec,
+      previewMode,
+      psychometrics,
+      telemetry,
+    } = parseResult.data;
+
+    // 4. Enforce 10:00 AM – 4:00 PM IST Event Window (+90s grace for auto-submit at 4:00 PM)
+    const nowMs = Date.now();
+    const allowPreview = isQuizPreviewAllowed(isAuthenticatedAdmin(request));
+    const phase = getQuizWindowPhase(nowMs, previewMode, allowPreview);
+    const inClosingGrace =
+      nowMs >= QUIZ_WINDOW_END_MS && nowMs <= QUIZ_WINDOW_END_MS + SUBMISSION_GRACE_MS;
+
+    if (phase === "waiting") {
+      return NextResponse.json(
+        {
+          error:
+            "The Gita Jayanti quiz opens at 10:00 AM IST on 20 December 2026.",
+          code: "QUIZ_NOT_STARTED",
+        },
+        { status: 403 }
+      );
+    }
+    if (phase === "closed" && !inClosingGrace) {
+      return NextResponse.json(
+        {
+          error:
+            "The Gita Jayanti quiz closed at 4:00 PM IST on 20 December 2026.",
+          code: "QUIZ_CLOSED",
+        },
+        { status: 403 }
+      );
+    }
+
+    const cookieStartedAtMs = readQuizStartedAtFromRequest(request, authUser.id);
+    const completionSec =
+      cookieStartedAtMs !== null
+        ? Math.max(0, Math.min(900, Math.round((nowMs - cookieStartedAtMs) / 1000)))
+        : Math.min(900, rawCompletionSec);
 
     // 5. Find or Upsert Campaign in Database
     let campaign = await db.campaign.findUnique({
@@ -158,12 +211,17 @@ export async function POST(
     const pseudonymousRef =
       "RESP-" + crypto.randomBytes(4).toString("hex").toUpperCase();
 
-    let parsedSchema: SurveySchemaDefinition | null = null;
-    try {
-      parsedSchema = JSON.parse(campaign.schemaJson) as SurveySchemaDefinition;
-    } catch {
-      parsedSchema = null;
-    }
+    const baseSchema = resolveCampaignQuizSchema(
+      campaign.slug,
+      campaign.schemaJson
+    );
+    const parsedSchema = selectQuizSchemaForParticipant(
+      baseSchema,
+      `${authUser.id}:${campaign.slug}`
+    );
+    const assignedQuestionIds = parsedSchema.steps.flatMap((s) =>
+      s.questions.map((q) => q.id)
+    );
 
     const serverPsychometrics = parsedSchema
       ? calculatePsychometrics(parsedSchema, answers)
@@ -174,8 +232,15 @@ export async function POST(
       : (psychometrics as PsychometricResult | null | undefined) ?? null;
 
     const answersPayload = authoritativePsychometrics
-      ? { ...answers, _psychometrics: authoritativePsychometrics }
-      : answers;
+      ? {
+          ...answers,
+          _assignedQuestionIds: assignedQuestionIds,
+          _psychometrics: authoritativePsychometrics,
+        }
+      : {
+          ...answers,
+          _assignedQuestionIds: assignedQuestionIds,
+        };
 
     const integrityReport = evaluateSubmissionIntegrity({
       schema: parsedSchema,

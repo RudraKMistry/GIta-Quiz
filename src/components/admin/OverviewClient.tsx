@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { FileSpreadsheet, Search } from "lucide-react";
+import { Award, FileSpreadsheet, Search } from "lucide-react";
+import { isCertificateEligible } from "@/lib/certificate";
 
 export interface AdminResultRow {
   id: string;
@@ -41,17 +42,27 @@ function formatTimestamp(iso: string): string {
 
 export function OverviewClient({ rows }: { rows: AdminResultRow[] }) {
   const [query, setQuery] = useState("");
+  const [certificateOnly, setCertificateOnly] = useState(false);
+
+  const certificateCount = useMemo(
+    () =>
+      rows.filter((r) => isCertificateEligible(r.percentage, r.college)).length,
+    [rows]
+  );
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return rows;
-    return rows.filter((r) =>
-      [r.name, r.number, r.email, r.address, r.college, r.sem, r.branch]
+    return rows.filter((r) => {
+      if (certificateOnly && !isCertificateEligible(r.percentage, r.college)) {
+        return false;
+      }
+      if (!q) return true;
+      return [r.name, r.number, r.email, r.address, r.college, r.sem, r.branch]
         .join(" ")
         .toLowerCase()
-        .includes(q)
-    );
-  }, [rows, query]);
+        .includes(q);
+    });
+  }, [rows, query, certificateOnly]);
 
   const scoredRows = rows.filter((r) => r.marks !== null);
   const avgMarks =
@@ -69,20 +80,20 @@ export function OverviewClient({ rows }: { rows: AdminResultRow[] }) {
   return (
     <div className="space-y-6">
       {/* Header & Search + Excel Export Bar */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#DCE3EA] pb-5">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#E0B263] pb-5">
         <div>
-          <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#0F6E6A] font-bold block mb-1">
-            Gita Quiz • Results Ledger
+          <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#82180E] font-bold block mb-1">
+            Gita Jayanti 2026 · Results Ledger
           </span>
-          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#0F172A]">
+          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#2B130B]">
             Participant Information &amp; Marks
           </h1>
-          <p className="text-xs sm:text-sm text-[#475569] mt-1">
-            Total Submissions: <strong className="text-[#0F172A]">{rows.length}</strong>
-            {" · "}Avg Marks: <strong className="text-[#0F172A]">{avgMarks}</strong>
+          <p className="text-xs sm:text-sm text-[#6A3F29] mt-1">
+            Total Submissions: <strong className="text-[#2B130B]">{rows.length}</strong>
+            {" · "}Avg Marks: <strong className="text-[#2B130B]">{avgMarks}</strong>
             {topMarks !== null && (
               <>
-                {" · "}Highest: <strong className="text-[#0F6E6A]">{topMarks}</strong>
+                {" · "}Highest: <strong className="text-[#82180E]">{topMarks}</strong>
               </>
             )}
           </p>
@@ -90,24 +101,45 @@ export function OverviewClient({ rows }: { rows: AdminResultRow[] }) {
 
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
           <div className="relative min-w-[240px]">
-            <Search className="h-4 w-4 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="h-4 w-4 text-[#6A3F29] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search name, college, branch, number..."
               aria-label="Search participant results"
-              className="w-full pl-9 pr-3 py-2 rounded-md border border-[#CBD5E1] bg-white text-xs sm:text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#0F6E6A]"
+              className="w-full pl-9 pr-3 py-2 rounded-xl border border-[#E0B263] bg-white text-xs sm:text-sm text-[#2B130B] placeholder:text-[#9E7860] focus:outline-none focus:border-[#82180E]"
             />
           </div>
 
+          <button
+            type="button"
+            onClick={() => setCertificateOnly((prev) => !prev)}
+            className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-full border text-xs sm:text-sm font-semibold transition-colors shrink-0 ${
+              certificateOnly
+                ? "border-[#82180E] bg-[#FCECE4] text-[#82180E]"
+                : "border-[#E0B263] bg-[#FFF1CC] text-[#4A2A1B] hover:bg-[#FFE8AF]"
+            }`}
+          >
+            <Award className="h-4 w-4" />
+            <span>VGEC 70%+ Certificate ({certificateCount})</span>
+          </button>
+
           <a
-            href="/api/admin/export-excel"
+            href={
+              certificateOnly
+                ? "/api/admin/export-excel?certificateOnly=1"
+                : "/api/admin/export-excel"
+            }
             download
-            className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md bg-[#0F6E6A] hover:bg-[#0B5552] text-white text-xs sm:text-sm font-semibold transition-colors shrink-0"
+            className="btn-uthsav px-4 py-2 text-xs sm:text-sm font-bold shrink-0"
           >
             <FileSpreadsheet className="h-4 w-4" />
-            <span>Export to Excel (.csv)</span>
+            <span>
+              {certificateOnly
+                ? "Export Certificate List (.csv)"
+                : "Export to Excel (.csv)"}
+            </span>
           </a>
         </div>
       </div>
@@ -167,7 +199,7 @@ export function OverviewClient({ rows }: { rows: AdminResultRow[] }) {
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap">
                       {row.marks !== null ? (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#E6F4F3] text-[#0F6E6A] font-mono font-bold">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#FCECE4] text-[#82180E] font-mono font-bold">
                           <span>
                             {row.marks}/{row.totalQuestions ?? 20}
                           </span>

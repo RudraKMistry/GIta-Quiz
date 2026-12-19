@@ -2,7 +2,11 @@ import React from "react";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { getAdminSecret, isAuthenticatedAdmin } from "@/lib/auth";
-import { GITA_QUIZ_SCHEMA } from "@/lib/gita-quiz-schema";
+import {
+  GITA_QUIZ_SLUG,
+  resolveCampaignQuizSchema,
+  resolveSchemaForAnswers,
+} from "@/lib/gita-quiz-schema";
 import { calculatePsychometrics } from "@/lib/scoring";
 import {
   OverviewClient,
@@ -102,17 +106,14 @@ export default async function AdminDashboardPage() {
       answers = {};
     }
 
-    let schema: SurveySchemaDefinition = GITA_QUIZ_SCHEMA;
-    if (r.campaign?.schemaJson) {
-      try {
-        schema = JSON.parse(r.campaign.schemaJson) as SurveySchemaDefinition;
-      } catch {
-        schema = GITA_QUIZ_SCHEMA;
-      }
-    }
+    const baseSchema = resolveCampaignQuizSchema(
+      GITA_QUIZ_SLUG,
+      r.campaign?.schemaJson
+    );
+    const activeSchema = resolveSchemaForAnswers(baseSchema, answers);
 
     const computed =
-      calculatePsychometrics(schema, answers) ??
+      calculatePsychometrics(activeSchema, answers) ??
       (answers._psychometrics as PsychometricResult | undefined) ??
       null;
 

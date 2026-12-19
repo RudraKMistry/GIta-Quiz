@@ -190,9 +190,14 @@ export async function POST(request: NextRequest) {
     return res;
   } catch (error) {
     console.error("Participant entry error:", error);
+    const errMsg = error instanceof Error ? error.message : String(error ?? "");
     const devHint =
-      process.env.NODE_ENV !== "production" && !process.env.DATABASE_URL
-        ? " Missing .env / DATABASE_URL — create .env and run npx prisma db push."
+      process.env.NODE_ENV !== "production"
+        ? !process.env.DATABASE_URL
+          ? " Missing .env / DATABASE_URL."
+          : errMsg.includes("Can't reach database server")
+            ? " (Database unreachable from this network — check DNS/firewall or deploy to Vercel.)"
+            : ""
         : "";
     return NextResponse.json(
       {

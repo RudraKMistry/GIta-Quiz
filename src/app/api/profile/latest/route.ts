@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { getAuthenticatedRespondent } from "@/lib/respondent-auth";
+import { resolveSchemaForAnswers } from "@/lib/gita-quiz-schema";
 import { calculatePsychometrics } from "@/lib/scoring";
 import { createShareToken } from "@/lib/share-token";
 import type { SurveySchemaDefinition } from "@/types/survey";
@@ -68,8 +69,9 @@ export async function POST(request: NextRequest) {
         const parsedAnswers = JSON.parse(r.answersJson) as Record<string, unknown>;
         if (parsedAnswers && typeof parsedAnswers === "object" && r.campaign.schemaJson) {
           try {
-            const parsedSchema = JSON.parse(r.campaign.schemaJson) as SurveySchemaDefinition;
-            psychometrics = calculatePsychometrics(parsedSchema, parsedAnswers);
+            const rawSchema = JSON.parse(r.campaign.schemaJson) as SurveySchemaDefinition;
+            const activeSchema = resolveSchemaForAnswers(rawSchema, parsedAnswers);
+            psychometrics = calculatePsychometrics(activeSchema, parsedAnswers);
           } catch {
             psychometrics = null;
           }

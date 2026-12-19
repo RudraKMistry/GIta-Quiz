@@ -10,38 +10,38 @@ const config: Config = {
     extend: {
       colors: {
         canvas: {
-          DEFAULT: "#F7F8FA", // Bright Daylight Mist
-          subtle: "#EFF3F6",  // Cool Architectural Tint
+          DEFAULT: "#FFF3D4", // Sunlit Kurukshetra Parchment
+          subtle: "#FCE8BC",  // Golden Amber Tint
         },
         surface: {
-          DEFAULT: "#FFFFFF",
-          muted: "#F8FAFC",
+          DEFAULT: "#FFFDF6", // Warm Ivory Paper
+          muted: "#FAF0DA",   // Saffron Cream
         },
         border: {
-          DEFAULT: "#DCE3EA",
-          focus: "#0F6E6A",
-          dark: "#CBD5E1",
+          DEFAULT: "#E0B263", // Temple Gold Border
+          focus: "#82180E",
+          dark: "#C99746",
         },
         primary: {
-          DEFAULT: "#0F6E6A", // Deep Peacock Teal
-          hover: "#0B5552",
-          active: "#083E3C",
-          soft: "#E6F4F3",
+          DEFAULT: "#82180E", // Sacred Sindoor Maroon
+          hover: "#671109",
+          active: "#4E0C06",
+          soft: "#FCECE4",
         },
         terracotta: {
-          DEFAULT: "#D97706", // Burnished Saffron Gold
-          hover: "#B45309",
-          soft: "#FEF5E4",
+          DEFAULT: "#D9821E", // Burnished Saffron Gold
+          hover: "#B6680E",
+          soft: "#FFF1CC",
         },
         charcoal: {
-          900: "#0F172A", // Slate Obsidian
-          700: "#334155", // Slate Body
-          500: "#64748B", // Muted Slate
-          300: "#94A3B8",
-          100: "#F1F5F9",
+          900: "#2B130B", // Deep Espresso Ink
+          700: "#4A2A1B", // Warm Umber Body
+          500: "#6A3F29", // Muted Copper Umber
+          300: "#9E7860",
+          100: "#FDF3DF",
         },
         success: {
-          DEFAULT: "#059669",
+          DEFAULT: "#047857",
           soft: "#D1FAE5",
         },
       },

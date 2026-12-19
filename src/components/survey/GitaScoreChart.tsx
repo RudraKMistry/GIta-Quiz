@@ -28,13 +28,13 @@ export function GitaScoreChart({
   const strokeDashoffset = circumference - (clampedPct / 100) * circumference;
 
   return (
-    <div className="rounded-tactile border border-border bg-surface p-5 sm:p-7 shadow-warm-md space-y-6">
+    <div className="vibe-card rounded-3xl p-5 sm:p-7 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
         <div>
           <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-primary">
             Gita Quiz Scorecard
           </span>
-          <h2 className="text-lg font-semibold text-charcoal-900">
+          <h2 className="font-serif text-lg font-bold text-charcoal-900">
             Accuracy &amp; Score Summary
           </h2>
         </div>
@@ -42,7 +42,7 @@ export function GitaScoreChart({
 
       <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
         {/* SVG Accuracy Ring */}
-        <div className="md:col-span-5 flex flex-col items-center justify-center rounded-tactile bg-canvas-subtle border border-border p-5 text-center space-y-3">
+        <div className="md:col-span-5 flex flex-col items-center justify-center rounded-2xl bg-terracotta-soft border border-border p-5 text-center space-y-3">
           <svg
             viewBox="0 0 144 144"
             className="w-36 h-36"
@@ -54,7 +54,7 @@ export function GitaScoreChart({
               cy="72"
               r={radius}
               fill="none"
-              stroke="#DCE3EA"
+              stroke="#E6C994"
               strokeWidth="12"
             />
             <circle
@@ -62,7 +62,7 @@ export function GitaScoreChart({
               cy="72"
               r={radius}
               fill="none"
-              stroke="#0F6E6A"
+              stroke="#82180E"
               strokeWidth="12"
               strokeLinecap="round"
               strokeDasharray={circumference}
@@ -76,7 +76,7 @@ export function GitaScoreChart({
               fontSize="26"
               fontWeight="800"
               fontFamily="monospace"
-              fill="#1C1917"
+              fill="#2B130B"
             >
               {clampedPct}%
             </text>
@@ -87,7 +87,7 @@ export function GitaScoreChart({
               fontSize="11"
               fontWeight="600"
               fontFamily="monospace"
-              fill="#78716C"
+              fill="#6A3F29"
             >
               {totalQuestions > 0 ? `${correctCount}/${totalQuestions} CORRECT` : "ACCURACY"}
             </text>

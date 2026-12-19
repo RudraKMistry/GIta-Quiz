@@ -19,11 +19,11 @@ export default function OpenGraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          backgroundColor: "#FFFFFF",
+          backgroundColor: "#FFF3D4",
           padding: "64px 72px",
-          borderTop: "14px solid #0F6E6A",
-          borderBottom: "14px solid #D97706",
-          color: "#0F172A",
+          borderTop: "14px solid #82180E",
+          borderBottom: "14px solid #E2A134",
+          color: "#2B130B",
           fontFamily: "system-ui, -apple-system, sans-serif",
         }}
       >
@@ -34,17 +34,18 @@ export default function OpenGraphImage() {
               alignItems: "center",
               gap: "12px",
               padding: "10px 22px",
-              borderRadius: "8px",
-              backgroundColor: "#0F6E6A",
-              color: "#FFFFFF",
+              borderRadius: "12px",
+              backgroundColor: "#82180E",
+              border: "2px solid #E2A134",
+              color: "#FFFDF7",
               fontSize: "24px",
               fontWeight: 700,
             }}
           >
-            Gita Quiz
+            Gita Quiz · IYF VGEC
           </div>
-          <div style={{ fontSize: "22px", color: "#475569", fontWeight: 600 }}>
-            20 December 2026 · Shrimad Bhagavad Gita Quiz
+          <div style={{ fontSize: "22px", color: "#6A3F29", fontWeight: 600 }}>
+            20 December 2026 · Gita Jayanti 2026
           </div>
         </div>
 
@@ -55,39 +56,39 @@ export default function OpenGraphImage() {
               fontWeight: 800,
               lineHeight: 1.08,
               letterSpacing: "-0.02em",
-              color: "#0F172A",
+              color: "#82180E",
               fontFamily: "Georgia, serif",
             }}
           >
-            Shrimad Bhagavad Gita Mahotsav Quiz.
+            Gita Jayanti - 2026 Quiz Competition.
           </div>
           <div
             style={{
               fontSize: "27px",
               lineHeight: 1.4,
-              color: "#475569",
+              color: "#4A2A1B",
             }}
           >
-            A focused 3-section assessment with instant accuracy scoring and chapter-by-chapter verse citations.
+            Organized by Ignited Youth Forum (VGEC) &amp; Vivekananda Kendra, Karnavati Vibhag.
           </div>
         </div>
 
         <div style={{ display: "flex", gap: "14px", flexWrap: "wrap" }}>
           {[
-            "Karma & Sankhya Yoga",
-            "Bhakti & Vibhuti",
-            "Three Gunas & Moksha",
+            "Adhyay: 3, 4, 6, 7, 12, 17",
+            "10:00 AM – 4:00 PM IST",
+            "15 Min Limit",
           ].map((item) => (
             <div
               key={item}
               style={{
                 padding: "10px 20px",
-                borderRadius: "8px",
-                backgroundColor: "#F7F8FA",
-                border: "1px solid #DCE3EA",
+                borderRadius: "10px",
+                backgroundColor: "#FFFDF6",
+                border: "1.5px solid #E0B263",
                 fontSize: "21px",
                 fontWeight: 600,
-                color: "#0F6E6A",
+                color: "#82180E",
               }}
             >
               {item}

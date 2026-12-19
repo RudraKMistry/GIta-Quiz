@@ -92,9 +92,9 @@ export function QuestionRenderer({
           </div>
         )}
 
-        {/* SINGLE CHOICE (OLYMPIC/QUIZ LETTER-BADGE ROWS) */}
+        {/* SINGLE CHOICE (HERITAGE DIAMOND-BADGE SCRIPTURE PLATES) */}
         {question.type === "single_choice" && (
-          <div className="grid grid-cols-1 gap-2.5">
+          <div className="grid grid-cols-1 gap-3">
             {question.options?.map((option, idx) => {
               const isSelected = value === option.id;
               const letter = String.fromCharCode(65 + idx);
@@ -103,24 +103,28 @@ export function QuestionRenderer({
                   type="button"
                   key={option.id}
                   onClick={() => onChange(option.id)}
-                  className={`text-left px-4 py-3.5 rounded-lg border transition-colors flex items-center justify-between gap-3 ${
-                    isSelected
-                      ? "border-primary bg-primary-soft/75 ring-1 ring-primary"
-                      : "border-border bg-surface hover:border-primary/50 hover:bg-surface-muted"
+                  className={`opt-tile text-left px-4 py-3.5 flex items-center justify-between gap-3 cursor-pointer ${
+                    isSelected ? "selected" : ""
                   }`}
                 >
-                  <div className="flex items-start gap-3.5 min-w-0">
+                  <div className="flex items-start gap-4 min-w-0">
                     <span
-                      className={`mt-0.5 h-6 w-6 rounded font-mono text-xs font-bold flex items-center justify-center shrink-0 border transition-colors ${
+                      className={`diamond-badge mt-0.5 h-7 w-7 font-mono text-xs font-extrabold flex items-center justify-center shrink-0 border transition-colors ${
                         isSelected
-                          ? "bg-primary text-white border-primary"
-                          : "bg-canvas text-charcoal-700 border-border-dark"
+                          ? "bg-primary text-white border-[#F6C453]"
+                          : "bg-terracotta-soft text-primary border-terracotta"
                       }`}
                     >
-                      {letter}
+                      <span>{letter}</span>
                     </span>
                     <div className="space-y-0.5 min-w-0">
-                      <span className="block font-medium text-charcoal-900 text-sm sm:text-base leading-snug">
+                      <span
+                        className={`block text-sm sm:text-base leading-snug ${
+                          isSelected
+                            ? "font-bold text-primary"
+                            : "font-medium text-charcoal-900"
+                        }`}
+                      >
                         {option.label}
                       </span>
                       {option.description && (

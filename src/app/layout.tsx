@@ -15,24 +15,24 @@ function resolveMetadataBase(): URL {
 export const metadata: Metadata = {
   metadataBase: resolveMetadataBase(),
   title: {
-    default: "Gita Quiz | Shrimad Bhagavad Gita Quiz — 20 Dec 2026",
-    template: "%s | Gita Quiz",
+    default: "गीता जयंती - 2026 | Gita Quiz — Ignited Youth Forum (VGEC)",
+    template: "%s | Gita Quiz — Gita Jayanti 2026",
   },
   description:
-    "Join the 20 December 2026 Shrimad Bhagavad Gita Quiz—test your insight across Karma Yoga, Bhakti, and Jnana with instant scorecards.",
+    "Gita Jayanti 2026 Online Quiz Competition organized by Ignited Youth Forum (VGEC) & Vivekananda Kendra, Karnavati Vibhag — 20 Dec 2026 (10 AM – 4 PM IST).",
   openGraph: {
     type: "website",
-    siteName: "Gita Quiz",
-    title: "Gita Quiz | Shrimad Bhagavad Gita Quiz — 20 Dec 2026",
+    siteName: "Gita Quiz — Gita Jayanti 2026",
+    title: "Gita Jayanti - 2026 | Online Quiz Competition — IYF VGEC",
     description:
-      "Participate in the Shrimad Bhagavad Gita Quiz and view your instant score summary.",
+      "Join the 20 December 2026 Shrimad Bhagavad Gita Jayanti Quiz organized by Ignited Youth Forum (VGEC) & Vivekananda Kendra Karnavati Vibhag.",
     url: "/",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Gita Quiz | Shrimad Bhagavad Gita Quiz — 20 Dec 2026",
+    title: "Gita Jayanti - 2026 | Gita Quiz — IYF VGEC",
     description:
-      "Test your Shrimad Bhagavad Gita wisdom with instant scorecards and chapter references.",
+      "20-question Shrimad Bhagavad Gita Jayanti Quiz organized by Ignited Youth Forum (VGEC).",
   },
 };
 

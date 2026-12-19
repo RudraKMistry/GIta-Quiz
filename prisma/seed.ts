@@ -1,6 +1,10 @@
 import crypto from "crypto";
 import { PrismaClient } from "@prisma/client";
-import { GITA_QUIZ_SCHEMA, GITA_QUIZ_SLUG } from "../src/lib/gita-quiz-schema.ts";
+import {
+  GITA_QUIZ_SCHEMA,
+  GITA_QUIZ_SLUG,
+  selectQuizSchemaForParticipant,
+} from "../src/lib/gita-quiz-schema.ts";
 import { calculatePsychometrics } from "../src/lib/scoring.ts";
 import { DEFAULT_TC_VERSION, DEFAULT_TERMS_AND_CONDITIONS } from "../src/lib/terms.ts";
 
@@ -87,8 +91,15 @@ async function main() {
   });
 
   if (existingDummyResponses === 0) {
+    const activeSchema = selectQuizSchemaForParticipant(
+      GITA_QUIZ_SCHEMA,
+      `${dummyProfile.id}:${GITA_QUIZ_SLUG}`
+    );
+    const assignedQuestionIds = activeSchema.steps.flatMap((s) =>
+      s.questions.map((q) => q.id)
+    );
     const sampleAnswers: Record<string, string> = {};
-    GITA_QUIZ_SCHEMA.steps.forEach((step) => {
+    activeSchema.steps.forEach((step) => {
       step.questions.forEach((q, qIdx) => {
         if (q.correctOptionId) {
           // Answer most correctly, and pick a realistic alternate on one item
@@ -98,8 +109,8 @@ async function main() {
       });
     });
 
-    const psychometrics = calculatePsychometrics(GITA_QUIZ_SCHEMA, sampleAnswers);
-    const answerLogs = GITA_QUIZ_SCHEMA.steps.flatMap((step) =>
+    const psychometrics = calculatePsychometrics(activeSchema, sampleAnswers);
+    const answerLogs = activeSchema.steps.flatMap((step) =>
       step.questions.map((q) => {
         const val = sampleAnswers[q.id];
         const opt = q.options?.find((o) => o.id === val);
@@ -117,8 +128,12 @@ async function main() {
       })
     );
     const payload = psychometrics
-      ? { ...sampleAnswers, _psychometrics: psychometrics }
-      : sampleAnswers;
+      ? {
+          ...sampleAnswers,
+          _assignedQuestionIds: assignedQuestionIds,
+          _psychometrics: psychometrics,
+        }
+      : { ...sampleAnswers, _assignedQuestionIds: assignedQuestionIds };
 
     const createdResponse = await prisma.response.create({
       data: {

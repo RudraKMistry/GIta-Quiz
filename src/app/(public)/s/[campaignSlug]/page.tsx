@@ -1,11 +1,25 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { isAuthenticatedAdmin } from "@/lib/auth";
 import { getCachedCampaignBySlug } from "@/lib/campaigns-cache";
 import { db } from "@/lib/db";
+import { WaitingRoomClient } from "@/components/quiz/WaitingRoomClient";
+import { ClosedSorryView } from "@/components/quiz/ClosedSorryView";
+import { FestivalHeader } from "@/components/layout/FestivalHeader";
 import { WizardContainer } from "@/components/survey/WizardContainer";
+import {
+  getQuizWindowPhase,
+  isQuizPreviewAllowed,
+  QUIZ_WINDOW_START_MS,
+} from "@/lib/quiz-timing";
 import { ProfileHeaderButton } from "@/components/profile/ProfileHeaderButton";
 import { SurveySchemaDefinition } from "@/types/survey";
-import { GITA_QUIZ_SCHEMA, GITA_QUIZ_SLUG } from "@/lib/gita-quiz-schema";
+import {
+  GITA_QUIZ_SCHEMA,
+  GITA_QUIZ_SLUG,
+  resolveCampaignQuizSchema,
+  selectQuizSchemaForParticipant,
+} from "@/lib/gita-quiz-schema";
 import { getAuthenticatedRespondent, serializeClientProfile } from "@/lib/respondent-auth";
 import { DEFAULT_TC_VERSION } from "@/lib/terms";
 import { ArrowLeft, AlertCircle, Archive, Compass } from "lucide-react";
@@ -50,6 +64,36 @@ export default async function SurveyPage({ params }: SurveyPageProps) {
 
   if (existingSubmission) {
     redirect("/thank-you");
+  }
+
+  const nowMs = Date.now();
+  const allowPreview = isQuizPreviewAllowed(isAuthenticatedAdmin());
+  const phase = getQuizWindowPhase(nowMs, null, allowPreview);
+
+  if (phase === "waiting") {
+    return (
+      <div className="min-h-screen flex flex-col">
+        <FestivalHeader subtitle="Quiz Pavilion · Opens at 10:00 AM IST" />
+        <WaitingRoomClient
+          participantName={authUser.fullName}
+          windowStartMs={QUIZ_WINDOW_START_MS}
+          serverNowMs={nowMs}
+          allowPreview={allowPreview}
+        />
+      </div>
+    );
+  }
+
+  if (phase === "closed") {
+    return (
+      <div className="min-h-screen flex flex-col">
+        <FestivalHeader subtitle="Quiz Window Closed · 4:00 PM IST" />
+        <ClosedSorryView
+          participantName={authUser.fullName}
+          allowPreview={allowPreview}
+        />
+      </div>
+    );
   }
 
   // 1. Resolve Campaign Record from Cached Storage
@@ -119,9 +163,9 @@ export default async function SurveyPage({ params }: SurveyPageProps) {
           <div className="pt-2">
             <Link
               href="/"
-              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-surface border border-border hover:bg-canvas-subtle text-charcoal-900 text-sm font-medium shadow-warm-sm transition-colors"
+              className="btn-brass px-3.5 py-2 text-xs font-semibold"
             >
-              <ArrowLeft className="h-4 w-4" />
+              <ArrowLeft className="h-3.5 w-3.5" />
               Back to Home
             </Link>
           </div>
@@ -130,19 +174,15 @@ export default async function SurveyPage({ params }: SurveyPageProps) {
     );
   }
 
-  // 4. Active Campaign: Parse Declarative Schema & Render Wizard
-  let schema: SurveySchemaDefinition;
-  try {
-    const parsed = JSON.parse(campaign.schemaJson);
-    if (parsed && Array.isArray(parsed.steps) && parsed.steps.length > 0) {
-      schema = parsed;
-    } else {
-      schema = GITA_QUIZ_SCHEMA;
-    }
-  } catch {
-    console.warn("Schema parse fallback to Gita quiz schema for campaign", campaign.slug);
-    schema = GITA_QUIZ_SCHEMA;
-  }
+  // 4. Active Campaign: Resolve & Deterministically Randomize 20 of 30 Questions
+  const baseSchema = resolveCampaignQuizSchema(
+    resolvedSlug,
+    campaign.schemaJson
+  );
+  const schema = selectQuizSchemaForParticipant(
+    baseSchema,
+    `${authUser.id}:${resolvedSlug}`
+  );
 
   return (
     <div className="min-h-screen bg-canvas py-8 sm:py-10 px-4 sm:px-6 lg:px-8">

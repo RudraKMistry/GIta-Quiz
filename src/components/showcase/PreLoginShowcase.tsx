@@ -54,7 +54,7 @@ export function PreLoginShowcase() {
             </div>
 
             <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-charcoal-900 leading-[1.12]">
-              Shrimad Bhagavad Gita Mahotsav Quiz
+              Shrimad Bhagavad Gita Jayanti Quiz
             </h1>
 
             <p className="text-sm sm:text-base text-charcoal-700 max-w-xl mx-auto leading-relaxed">
