@@ -131,7 +131,7 @@ export function ParticipantEntryForm({ initialValues }: ParticipantEntryFormProp
   };
 
   const inputCls = (hasErr: boolean) =>
-    `w-full px-3.5 py-2.5 rounded-xl border bg-white text-sm text-charcoal-900 placeholder:text-charcoal-300 focus:outline-none focus:ring-2 focus:ring-terracotta/30 focus:border-primary transition-colors ${
+    `w-full px-3.5 py-2.5 rounded-xl border bg-white text-base sm:text-sm text-charcoal-900 placeholder:text-charcoal-300 focus:outline-none focus:ring-2 focus:ring-terracotta/30 focus:border-primary transition-colors ${
       hasErr ? "border-red-600" : "border-border"
     }`;
 
@@ -139,34 +139,34 @@ export function ParticipantEntryForm({ initialValues }: ParticipantEntryFormProp
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="vibe-card rounded-3xl overflow-hidden border-t-4 border-t-primary"
+      className="vibe-card rounded-2xl sm:rounded-3xl overflow-hidden border-t-4 border-t-primary"
     >
-      <div className="px-5 sm:px-7 py-4 border-b border-border bg-terracotta-soft flex flex-wrap items-center justify-between gap-2">
+      <div className="px-4 sm:px-7 py-3.5 sm:py-4 border-b border-border bg-terracotta-soft flex flex-wrap items-center justify-between gap-2">
         <div>
-          <span className="block text-[11px] font-bold uppercase tracking-widest text-primary">
+          <span className="block text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-primary">
             Participant Entry
           </span>
-          <h2 className="font-serif text-xl font-bold text-charcoal-900">
+          <h2 className="font-serif text-lg sm:text-xl font-bold text-charcoal-900">
             Begin Your Gita Journey
           </h2>
         </div>
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2">
           {process.env.NODE_ENV !== "production" && (
             <button
               type="button"
               onClick={fillDummyDetails}
-              className="btn-brass px-3 py-1 text-[11px] font-bold"
+              className="btn-brass px-2.5 py-1 text-[11px] font-bold"
             >
               Fill Test Account
             </button>
           )}
-          <span className="px-3 py-1 rounded-full bg-primary-soft border border-primary/25 text-xs font-bold text-primary">
+          <span className="px-2.5 sm:px-3 py-1 rounded-full bg-primary-soft border border-primary/25 text-[11px] sm:text-xs font-bold text-primary">
             Single Attempt
           </span>
         </div>
       </div>
 
-      <div className="p-5 sm:p-7 space-y-5">
+      <div className="p-4 sm:p-7 space-y-4 sm:space-y-5">
         {formError && (
           <div
             role="alert"

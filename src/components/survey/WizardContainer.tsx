@@ -666,32 +666,32 @@ export function WizardContainer({
   const isTimeLow = secondsLeft <= 180;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4 sm:space-y-5">
       {/* Live 15-Minute Countdown & 4:00 PM IST Window Ribbon */}
-      <div className="vibe-card rounded-2xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 border-l-4 border-l-primary">
+      <div className="vibe-card rounded-2xl px-4 sm:px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 border-l-4 border-l-primary">
         <div>
-          <span className="text-xs font-extrabold uppercase tracking-widest text-primary block">
+          <span className="text-[11px] sm:text-xs font-extrabold uppercase tracking-widest text-primary block">
             Gita Jayanti Live Quiz · {totalQuestionsAll} Questions
           </span>
-          <p className="text-xs text-charcoal-500">
-            Auto-submits when your <strong>15:00 timer</strong> finishes or when the event closes at <strong>4:00 PM IST</strong>.
+          <p className="text-[11px] sm:text-xs text-charcoal-500">
+            Auto-submits when your <strong>15:00 timer</strong> finishes or at <strong>4:00 PM IST</strong>.
           </p>
         </div>
         <div
-          className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full border-2 font-mono text-sm font-extrabold tabular-nums ${
+          className={`inline-flex items-center justify-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-full border-2 font-mono text-xs sm:text-sm font-extrabold tabular-nums self-start sm:self-auto ${
             isTimeLow
               ? "border-[#F6C453] bg-primary text-[#FFFDF7] animate-pulse"
               : "border-[#E2A134] bg-[#240D07] text-[#FFE49E]"
           }`}
         >
-          <Clock className="h-4 w-4" />
+          <Clock className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
           <span>{formattedTime} remaining</span>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-8 items-start">
       {/* Left Context & Question-Status Rail (4 Cols on Desktop) */}
-      <aside className="lg:col-span-4 lg:sticky lg:top-24 vibe-card rounded-3xl p-5 sm:p-6 space-y-5">
+      <aside className="lg:col-span-4 lg:sticky lg:top-24 vibe-card rounded-2xl sm:rounded-3xl p-4 sm:p-6 space-y-3.5 sm:space-y-5">
         <div className="space-y-2 border-b border-border pb-4">
           <div className="flex items-center justify-between gap-2">
             <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-primary">
@@ -774,7 +774,7 @@ export function WizardContainer({
               {answeredInStep}/{currentQuestions.length} Answered
             </span>
           </div>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="hidden sm:flex flex-wrap gap-1.5">
             {currentQuestions.map((q, idx) => {
               const val = answers[q.id];
               const isDone =
@@ -810,10 +810,10 @@ export function WizardContainer({
       </aside>
 
       {/* Main Question Stage (8 Cols on Desktop) */}
-      <div className="lg:col-span-8 vibe-card rounded-3xl overflow-hidden">
+      <div className="lg:col-span-8 vibe-card rounded-2xl sm:rounded-3xl overflow-hidden">
         <div className="divide-y divide-border">
           {currentQuestions.map((question, idx) => (
-            <div key={question.id} className="p-5 sm:p-8 space-y-2">
+            <div key={question.id} className="p-4 sm:p-8 space-y-2">
               <span className="inline-block px-3.5 py-0.5 rounded-full bg-terracotta-soft border border-border font-mono text-[11px] font-bold uppercase tracking-wider text-primary">
                 Question {questionOffset + idx + 1} of {totalQuestionsAll}
               </span>

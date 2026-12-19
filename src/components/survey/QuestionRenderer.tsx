@@ -94,7 +94,7 @@ export function QuestionRenderer({
 
         {/* SINGLE CHOICE (HERITAGE DIAMOND-BADGE SCRIPTURE PLATES) */}
         {question.type === "single_choice" && (
-          <div className="grid grid-cols-1 gap-3">
+          <div className="grid grid-cols-1 gap-2.5 sm:gap-3">
             {question.options?.map((option, idx) => {
               const isSelected = value === option.id;
               const letter = String.fromCharCode(65 + idx);
@@ -103,13 +103,13 @@ export function QuestionRenderer({
                   type="button"
                   key={option.id}
                   onClick={() => onChange(option.id)}
-                  className={`opt-tile text-left px-4 py-3.5 flex items-center justify-between gap-3 cursor-pointer ${
+                  className={`opt-tile text-left px-3.5 py-3 sm:px-4 sm:py-3.5 flex items-center justify-between gap-2.5 sm:gap-3 cursor-pointer ${
                     isSelected ? "selected" : ""
                   }`}
                 >
-                  <div className="flex items-start gap-4 min-w-0">
+                  <div className="flex items-start gap-3 sm:gap-4 min-w-0">
                     <span
-                      className={`diamond-badge mt-0.5 h-7 w-7 font-mono text-xs font-extrabold flex items-center justify-center shrink-0 border transition-colors ${
+                      className={`diamond-badge mt-0.5 h-6 w-6 sm:h-7 sm:w-7 font-mono text-[11px] sm:text-xs font-extrabold flex items-center justify-center shrink-0 border transition-colors ${
                         isSelected
                           ? "bg-primary text-white border-[#F6C453]"
                           : "bg-terracotta-soft text-primary border-terracotta"

@@ -105,35 +105,29 @@ export default async function ThankYouPage({ searchParams }: ThankYouPageProps) 
         }
       />
 
-      <main className="flex-1 px-4 pb-14 pt-3 sm:px-6 max-w-3xl w-full mx-auto space-y-6">
-        {/* Hero Thank You Banner */}
-        <section className="vibe-card rounded-3xl overflow-hidden">
-          <div className="relative h-44 sm:h-52">
+      <main className="flex-1 px-3 pb-10 sm:pb-14 pt-2 sm:pt-3 sm:px-6 max-w-3xl w-full mx-auto space-y-4 sm:space-y-6">
+        {/* Hero Thank You Banner (Clean Stacked on Phone, Overlay on sm+) */}
+        <section className="vibe-card rounded-2xl sm:rounded-3xl overflow-hidden">
+          <div className="relative bg-[#380E07]">
             <img
               src={krishnaUpdesh.src}
               alt="Shrimad Bhagavad Gita Jayanti 2026"
-              className="w-full h-full object-cover"
+              className="w-full h-40 sm:h-52 object-cover"
             />
-            <div
-              className="absolute inset-0 flex items-end p-6 sm:p-8"
-              style={{
-                background:
-                  "linear-gradient(180deg, rgba(25,8,4,0.18) 0%, rgba(25,8,4,0.90) 100%)",
-              }}
-            >
+            <div className="sm:absolute sm:inset-0 flex items-end p-4 sm:p-8 bg-gradient-to-b from-[#451108] to-[#2B0A04] sm:bg-none sm:[background:linear-gradient(180deg,rgba(25,8,4,0.18)_0%,rgba(25,8,4,0.90)_100%)]">
               <div className="text-white space-y-1">
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-[#FAD78B]">
+                <span className="inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-[#FAD78B]">
                   <CheckCircle2 className="h-3.5 w-3.5 text-[#34D399]" />
                   <span>20 December 2026 · Response Recorded</span>
                 </span>
-                <h1 className="text-2xl sm:text-3xl font-serif font-extrabold tracking-tight">
+                <h1 className="text-xl sm:text-3xl font-serif font-extrabold tracking-tight leading-snug">
                   Thank You for Your Participation, {displayName}!
                 </h1>
               </div>
             </div>
           </div>
 
-          <div className="p-6 sm:p-8 space-y-5">
+          <div className="p-4 sm:p-8 space-y-4 sm:space-y-5">
             <p className="text-sm sm:text-base text-charcoal-700 leading-relaxed">
               Your responses have been recorded by <strong>Ignited Youth Forum (VGEC)</strong> under{" "}
               <strong>Vivekananda Kendra, Karnavati Vibhag</strong>. Thank you for taking part in{" "}
