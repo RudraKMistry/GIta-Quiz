@@ -166,6 +166,20 @@ export async function POST(
     }
 
     const cookieStartedAtMs = readQuizStartedAtFromRequest(request, authUser.id);
+    if (
+      cookieStartedAtMs !== null &&
+      nowMs - cookieStartedAtMs > (900 + 15) * 1000
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            "Your 15-minute quiz time limit has expired.",
+          code: "QUIZ_TIMED_OUT",
+        },
+        { status: 403 }
+      );
+    }
+
     const completionSec =
       cookieStartedAtMs !== null
         ? Math.max(0, Math.min(900, Math.round((nowMs - cookieStartedAtMs) / 1000)))

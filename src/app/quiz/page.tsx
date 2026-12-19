@@ -110,6 +110,19 @@ export default async function QuizPage({ searchParams }: QuizPageProps) {
     phase
   );
 
+  if (timerPayload && remainingSec <= 0) {
+    return (
+      <div className="min-h-screen flex flex-col">
+        <FestivalHeader subtitle="15-Minute Limit Exceeded" />
+        <ClosedSorryView
+          participantName={authUser.fullName}
+          reason="timeout"
+          allowPreview={allowPreview}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen flex flex-col">
       <FestivalHeader

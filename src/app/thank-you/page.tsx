@@ -129,9 +129,8 @@ export default async function ThankYouPage({ searchParams }: ThankYouPageProps) 
 
           <div className="p-4 sm:p-8 space-y-4 sm:space-y-5">
             <p className="text-sm sm:text-base text-charcoal-700 leading-relaxed">
-              Your responses have been recorded by <strong>Ignited Youth Forum (VGEC)</strong> under{" "}
-              <strong>Vivekananda Kendra, Karnavati Vibhag</strong>. Thank you for taking part in{" "}
-              <strong>Gita Jayanti 2026</strong> and reflecting on the timeless wisdom of the Shrimad Bhagavad Gita.
+              With heartfelt gratitude, thank you for being part of{" "}
+              <strong>Gita Jayanti 2026</strong>! May the timeless wisdom of the Shrimad Bhagavad Gita bring clarity, strength, and steady inspiration to your journey ahead.
             </p>
 
             {/* Physical Certificate & Kendra Varg Details — Strictly VGEC + >= 70% */}

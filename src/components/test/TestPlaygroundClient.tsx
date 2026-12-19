@@ -38,7 +38,7 @@ const PAGES: Array<{ key: TestPageKey; label: string; badge: string }> = [
   { key: "home", label: "01 · Homepage & Entry", badge: "/" },
   { key: "waiting", label: "02 · Waiting (<10 AM)", badge: "<10 AM" },
   { key: "quiz", label: "03 · Live Quiz (15m)", badge: "15m" },
-  { key: "closed", label: "04 · Sorry (>4 PM)", badge: ">4 PM" },
+  { key: "closed", label: "04 · Sorry (>4 PM / >15m)", badge: "Sorry" },
   { key: "thankyou", label: "05 · Thank You & Cert", badge: "/thank-you" },
 ];
 
@@ -74,6 +74,7 @@ export function TestPlaygroundClient() {
   const questions = activeSchema.steps[0]?.questions ?? [];
 
   const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [sorryMode, setSorryMode] = useState<"closed" | "timeout">("closed");
   const [waitSec, setWaitSec] = useState(12);
   const [quizSec, setQuizSec] = useState(15 * 60);
 
@@ -90,7 +91,14 @@ export function TestPlaygroundClient() {
         });
       }
       if (activeTab === "quiz") {
-        setQuizSec((prev) => (prev > 0 ? prev - 1 : 0));
+        setQuizSec((prev) => {
+          if (prev <= 1) {
+            setSorryMode("timeout");
+            setActiveTab("closed");
+            return 15 * 60;
+          }
+          return prev - 1;
+        });
       }
     }, 1000);
     return () => window.clearInterval(id);
@@ -569,6 +577,16 @@ export function TestPlaygroundClient() {
                   <RotateCcw className="h-3.5 w-3.5" />
                   <span>Re-Randomize 20 Qs</span>
                 </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSorryMode("timeout");
+                    setActiveTab("closed");
+                  }}
+                  className="btn-brass px-3 py-1.5 text-xs font-bold"
+                >
+                  <span>Preview &gt;15m Sorry Page</span>
+                </button>
               </div>
             </div>
 
@@ -606,35 +624,87 @@ export function TestPlaygroundClient() {
           </div>
         )}
 
-        {/* ==================== 04. SORRY / CLOSED (> 4:00 PM) ==================== */}
+        {/* ==================== 04. SORRY (> 4:00 PM / > 15 MIN) ==================== */}
         {activeTab === "closed" && (
-          <div className="max-w-3xl mx-auto vibe-card rounded-3xl overflow-hidden text-center">
-            <img
-              src={gitaGranth.src}
-              alt="Shrimad Bhagavad Gita on wooden Rehal"
-              className="w-full h-56 sm:h-64 object-cover"
-            />
-            <div className="p-6 sm:p-10 space-y-5">
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary-soft border border-primary/25 text-xs font-bold uppercase tracking-widest text-primary">
-                <CalendarClock className="h-3.5 w-3.5" />
-                <span>Quiz Window Closed at 4:00 PM IST</span>
+          <div className="max-w-3xl mx-auto space-y-4">
+            <div className="vibe-card rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="font-bold text-primary">Sorry Screen Mode:</span>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => setSorryMode("closed")}
+                  className={
+                    sorryMode === "closed"
+                      ? "btn-uthsav px-3.5 py-1.5 font-bold text-xs"
+                      : "btn-brass px-3.5 py-1.5 font-semibold text-xs"
+                  }
+                >
+                  After 4:00 PM Closed
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSorryMode("timeout")}
+                  className={
+                    sorryMode === "timeout"
+                      ? "btn-uthsav px-3.5 py-1.5 font-bold text-xs"
+                      : "btn-brass px-3.5 py-1.5 font-semibold text-xs"
+                  }
+                >
+                  Took Over 15 Minutes
+                </button>
               </div>
-              <h2 className="font-serif text-2xl sm:text-3xl font-extrabold text-charcoal-900">
-                We&apos;re Sorry, {name} — The Quiz Window Has Closed
-              </h2>
-              <p className="text-sm sm:text-base text-charcoal-700 max-w-xl mx-auto leading-relaxed">
-                The <strong>Gita Jayanti – 2026 Online Quiz Competition</strong> organized by{" "}
-                <strong>Ignited Youth Forum (VGEC)</strong> and{" "}
-                <strong>Vivekananda Kendra, Karnavati Vibhag</strong> was open on{" "}
-                <strong>20 December 2026 from 10:00 AM to 4:00 PM IST</strong> and has now closed.
-              </p>
-              <button
-                type="button"
-                onClick={() => setActiveTab("home")}
-                className="btn-brass px-6 py-2.5 text-sm font-bold"
-              >
-                ← Back to Entry Tab
-              </button>
+            </div>
+
+            <div className="vibe-card rounded-2xl sm:rounded-3xl overflow-hidden text-center">
+              <img
+                src={gitaGranth.src}
+                alt="Shrimad Bhagavad Gita on wooden Rehal"
+                className="w-full h-44 sm:h-60 object-cover"
+              />
+              <div className="p-5 sm:p-10 space-y-4 sm:space-y-5">
+                <div className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-full bg-primary-soft border border-primary/25 text-[11px] sm:text-xs font-bold uppercase tracking-widest text-primary">
+                  {sorryMode === "timeout" ? (
+                    <>
+                      <Clock className="h-3.5 w-3.5" />
+                      <span>Time Limit Exceeded · 15 Minutes</span>
+                    </>
+                  ) : (
+                    <>
+                      <CalendarClock className="h-3.5 w-3.5" />
+                      <span>Quiz Window Closed at 4:00 PM IST</span>
+                    </>
+                  )}
+                </div>
+                <h2 className="font-serif text-xl sm:text-3xl font-extrabold text-charcoal-900 leading-snug">
+                  {sorryMode === "timeout"
+                    ? `We're Sorry, ${name} — Your 15-Minute Time Limit Expired`
+                    : `We're Sorry, ${name} — The Quiz Window Has Closed`}
+                </h2>
+                <p className="text-xs sm:text-base text-charcoal-700 max-w-xl mx-auto leading-relaxed">
+                  {sorryMode === "timeout" ? (
+                    <>
+                      The <strong>Gita Jayanti – 2026 Online Quiz Competition</strong> allows strictly{" "}
+                      <strong>15 minutes</strong> per participant. Because more than 15 minutes elapsed before submission, this quiz session has closed. Thank you sincerely for connecting with{" "}
+                      <strong>Ignited Youth Forum (VGEC)</strong> &amp;{" "}
+                      <strong>Vivekananda Kendra, Karnavati Vibhag</strong>.
+                    </>
+                  ) : (
+                    <>
+                      The <strong>Gita Jayanti – 2026 Online Quiz Competition</strong> organized by{" "}
+                      <strong>Ignited Youth Forum (VGEC)</strong> and{" "}
+                      <strong>Vivekananda Kendra, Karnavati Vibhag</strong> was open on{" "}
+                      <strong>20 December 2026 from 10:00 AM to 4:00 PM IST</strong> and has now closed.
+                    </>
+                  )}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("home")}
+                  className="btn-brass px-6 py-2.5 text-xs sm:text-sm font-bold"
+                >
+                  ← Back to Entry Tab
+                </button>
+              </div>
             </div>
           </div>
         )}
@@ -705,14 +775,13 @@ export function TestPlaygroundClient() {
                 </div>
               </div>
 
-              <div className="p-6 sm:p-8 space-y-5">
+              <div className="p-4 sm:p-8 space-y-4 sm:space-y-5">
                 <p className="text-sm sm:text-base text-charcoal-700 leading-relaxed">
-                  Your responses have been recorded by <strong>Ignited Youth Forum (VGEC)</strong> under{" "}
-                  <strong>Vivekananda Kendra, Karnavati Vibhag</strong>. Thank you for taking part in{" "}
-                  <strong>Gita Jayanti 2026</strong>.
+                  With heartfelt gratitude, thank you for being part of{" "}
+                  <strong>Gita Jayanti 2026</strong>! May the timeless wisdom of the Shrimad Bhagavad Gita bring clarity, strength, and steady inspiration to your journey ahead.
                 </p>
 
-                {eligibleForCertificate && computedResult?.quizScore ? (
+                {eligibleForCertificate && computedResult?.quizScore && (
                   <div className="rounded-2xl border-2 border-[#E2A134] bg-terracotta-soft p-5 sm:p-6 space-y-4 shadow-sm">
                     <div className="space-y-2">
                       <div className="flex items-center gap-2 text-primary font-extrabold text-base sm:text-lg">
@@ -806,12 +875,6 @@ export function TestPlaygroundClient() {
                         )}
                       </div>
                     </div>
-                  </div>
-                ) : (
-                  <div className="rounded-xl border border-border bg-surface p-4 text-xs text-charcoal-500">
-                    Certificate notice is hidden (requires VGEC college AND &ge; 70% score). Current:{" "}
-                    <strong>{college || "—"}</strong> ·{" "}
-                    <strong>{computedResult?.quizScore?.accuracyPct ?? 0}%</strong>.
                   </div>
                 )}
               </div>

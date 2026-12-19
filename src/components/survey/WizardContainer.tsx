@@ -11,6 +11,7 @@ import { ProgressBar } from "../ui/ProgressBar";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
 import { CompletionScreen } from "./CompletionScreen";
 import { TraitReportScreen } from "./TraitReportScreen";
+import { ClosedSorryView } from "../quiz/ClosedSorryView";
 import {
   UserProfile,
   isStayingSignedIn,
@@ -92,8 +93,10 @@ export function WizardContainer({
 
   // Authoritative 15-minute / 4:00 PM IST timer state
   const [secondsLeft, setSecondsLeft] = useState<number>(initialRemainingSec);
+  const [expiredReason, setExpiredReason] = useState<"closed" | "timeout" | null>(
+    initialRemainingSec <= 0 ? "timeout" : null
+  );
   const deadlineMsRef = useRef<number>(Date.now() + initialRemainingSec * 1000);
-  const autoSubmittedRef = useRef<boolean>(false);
   const answersRef = useRef<Record<string, unknown>>(answers);
   answersRef.current = answers;
 
@@ -321,12 +324,17 @@ export function WizardContainer({
         const res = await fetch(`/api/quiz/session${query}`, { method: "POST" });
         if (res.ok && !cancelled) {
           const data = (await res.json()) as {
+            phase?: string;
             remainingSec?: number;
             quizStartedAtMs?: number | null;
           };
           if (typeof data.remainingSec === "number") {
             deadlineMsRef.current = Date.now() + data.remainingSec * 1000;
             setSecondsLeft(data.remainingSec);
+            if (data.remainingSec <= 0) {
+              sessionStorage.removeItem(storageKey);
+              setExpiredReason(data.phase === "closed" ? "closed" : "timeout");
+            }
           }
           if (typeof data.quizStartedAtMs === "number") {
             setStartedAtMs(data.quizStartedAtMs);
@@ -343,9 +351,9 @@ export function WizardContainer({
       if (cancelled) return;
       const left = Math.max(0, Math.ceil((deadlineMsRef.current - Date.now()) / 1000));
       setSecondsLeft(left);
-      if (left <= 0 && !autoSubmittedRef.current && submitSurveyRef.current) {
-        autoSubmittedRef.current = true;
-        void submitSurveyRef.current(undefined, true);
+      if (left <= 0) {
+        sessionStorage.removeItem(storageKey);
+        setExpiredReason("timeout");
       }
     }, 1000);
 
@@ -353,7 +361,7 @@ export function WizardContainer({
       cancelled = true;
       window.clearInterval(intervalId);
     };
-  }, [previewMode, submissionReceipt]);
+  }, [previewMode, submissionReceipt, storageKey]);
 
   const handleAnswerChange = useCallback((questionId: string, value: unknown) => {
     setAnswers((prev) => ({ ...prev, [questionId]: value }));
@@ -420,6 +428,16 @@ export function WizardContainer({
         if (response.status === 409 && data.code === "ALREADY_SUBMITTED") {
           sessionStorage.removeItem(storageKey);
           router.push("/thank-you");
+          return;
+        }
+        if (data.code === "QUIZ_TIMED_OUT") {
+          sessionStorage.removeItem(storageKey);
+          setExpiredReason("timeout");
+          return;
+        }
+        if (data.code === "QUIZ_CLOSED") {
+          sessionStorage.removeItem(storageKey);
+          setExpiredReason("closed");
           return;
         }
 
@@ -589,6 +607,15 @@ export function WizardContainer({
     );
   }
 
+  if (expiredReason) {
+    return (
+      <ClosedSorryView
+        participantName={profile?.fullName}
+        reason={expiredReason}
+      />
+    );
+  }
+
   // Render Trait Report or Receipt when submission is completed
   if (submissionReceipt) {
     if (psychometricResult) {
@@ -674,7 +701,7 @@ export function WizardContainer({
             Gita Jayanti Live Quiz · {totalQuestionsAll} Questions
           </span>
           <p className="text-[11px] sm:text-xs text-charcoal-500">
-            Auto-submits when your <strong>15:00 timer</strong> finishes or at <strong>4:00 PM IST</strong>.
+            Strictly <strong>15 minutes</strong> per participant — quiz closes at expiry or at <strong>4:00 PM IST</strong>.
           </p>
         </div>
         <div
