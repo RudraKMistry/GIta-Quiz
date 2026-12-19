@@ -12,7 +12,7 @@ import {
   OverviewClient,
   type AdminResultRow,
 } from "@/components/admin/OverviewClient";
-import type { PsychometricResult, SurveySchemaDefinition } from "@/types/survey";
+import type { PsychometricResult } from "@/types/survey";
 
 export const dynamic = "force-dynamic";
 
@@ -26,45 +26,52 @@ export default async function AdminDashboardPage() {
     redirect("/admin/login");
   }
 
-  let responses: Array<{
+  let profiles: Array<{
     id: string;
-    answersJson: string;
-    completionSec: number;
+    fullName: string;
+    phoneNumber: string;
+    email: string;
+    address: string;
+    college: string;
+    semester: string;
+    branch: string;
     createdAt: Date;
-    profileId: string | null;
-    campaign: { schemaJson: string } | null;
-    profile: {
-      fullName: string;
-      phoneNumber: string;
-      email: string;
-      address: string;
-      college: string;
-      semester: string;
-      branch: string;
-    } | null;
+    responses: Array<{
+      id: string;
+      answersJson: string;
+      completionSec: number;
+      createdAt: Date;
+      campaign: { schemaJson: string } | null;
+    }>;
   }> = [];
 
   try {
-    responses = await db.response.findMany({
+    profiles = await db.respondentProfile.findMany({
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
       select: {
         id: true,
-        answersJson: true,
-        completionSec: true,
+        fullName: true,
+        phoneNumber: true,
+        email: true,
+        address: true,
+        college: true,
+        semester: true,
+        branch: true,
         createdAt: true,
-        profileId: true,
-        campaign: {
-          select: { schemaJson: true },
-        },
-        profile: {
+        responses: {
+          where: {
+            campaign: { slug: GITA_QUIZ_SLUG },
+          },
+          orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+          take: 1,
           select: {
-            fullName: true,
-            phoneNumber: true,
-            email: true,
-            address: true,
-            college: true,
-            semester: true,
-            branch: true,
+            id: true,
+            answersJson: true,
+            completionSec: true,
+            createdAt: true,
+            campaign: {
+              select: { schemaJson: true },
+            },
           },
         },
       },
@@ -98,41 +105,64 @@ export default async function AdminDashboardPage() {
     );
   }
 
-  const rows: AdminResultRow[] = responses.map((r) => {
-    let answers: Record<string, unknown> = {};
-    try {
-      answers = JSON.parse(r.answersJson) as Record<string, unknown>;
-    } catch {
-      answers = {};
-    }
+  const rows: AdminResultRow[] = profiles
+    .map((p) => {
+      const r = p.responses[0];
+      if (!r) {
+        return {
+          id: p.id,
+          name: p.fullName || "Unknown",
+          number: p.phoneNumber || "—",
+          email: p.email || "—",
+          address: p.address || "—",
+          college: p.college || "—",
+          sem: p.semester || "—",
+          branch: p.branch || "—",
+          hasSubmitted: false,
+          marks: 0,
+          totalQuestions: null,
+          percentage: null,
+          completionSec: null,
+          createdAt: p.createdAt.toISOString(),
+        };
+      }
 
-    const baseSchema = resolveCampaignQuizSchema(
-      GITA_QUIZ_SLUG,
-      r.campaign?.schemaJson
-    );
-    const activeSchema = resolveSchemaForAnswers(baseSchema, answers);
+      let answers: Record<string, unknown> = {};
+      try {
+        answers = JSON.parse(r.answersJson) as Record<string, unknown>;
+      } catch {
+        answers = {};
+      }
 
-    const computed =
-      calculatePsychometrics(activeSchema, answers) ??
-      (answers._psychometrics as PsychometricResult | undefined) ??
-      null;
+      const baseSchema = resolveCampaignQuizSchema(
+        GITA_QUIZ_SLUG,
+        r.campaign?.schemaJson
+      );
+      const activeSchema = resolveSchemaForAnswers(baseSchema, answers);
 
-    return {
-      id: r.id,
-      name: r.profile?.fullName || "Unknown",
-      number: r.profile?.phoneNumber || "—",
-      email: r.profile?.email || "—",
-      address: r.profile?.address || "—",
-      college: r.profile?.college || "—",
-      sem: r.profile?.semester || "—",
-      branch: r.profile?.branch || "—",
-      marks: computed?.quizScore?.correctCount ?? null,
-      totalQuestions: computed?.quizScore?.totalQuestions ?? null,
-      percentage: computed?.quizScore?.accuracyPct ?? null,
-      completionSec: r.completionSec,
-      createdAt: r.createdAt.toISOString(),
-    };
-  });
+      const computed =
+        calculatePsychometrics(activeSchema, answers) ??
+        (answers._psychometrics as PsychometricResult | undefined) ??
+        null;
+
+      return {
+        id: p.id,
+        name: p.fullName || "Unknown",
+        number: p.phoneNumber || "—",
+        email: p.email || "—",
+        address: p.address || "—",
+        college: p.college || "—",
+        sem: p.semester || "—",
+        branch: p.branch || "—",
+        hasSubmitted: true,
+        marks: computed?.quizScore?.correctCount ?? 0,
+        totalQuestions: computed?.quizScore?.totalQuestions ?? 20,
+        percentage: computed?.quizScore?.accuracyPct ?? null,
+        completionSec: r.completionSec,
+        createdAt: r.createdAt.toISOString(),
+      };
+    })
+    .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
 
   return <OverviewClient rows={rows} />;
 }

@@ -20,6 +20,10 @@ import {
 } from "@/lib/profile";
 import { loadLatestResult, saveLatestResult } from "@/lib/latest-result";
 import {
+  isQuizCompletedOnDevice,
+  markQuizCompletedOnDevice,
+} from "@/lib/device-lock";
+import {
   AlertCircle,
   ArrowLeft,
   ArrowRight,
@@ -139,6 +143,10 @@ export function WizardContainer({
     const hydrate = async () => {
       try {
         const params = new URLSearchParams(window.location.search);
+        if (isQuizCompletedOnDevice() && previewMode !== "open" && params.get("view") !== "latest") {
+          router.replace("/thank-you");
+          return;
+        }
         if (params.get("view") === "latest") {
           const initialStoredProfile = loadStoredProfile();
           const latest = loadLatestResult(campaignSlug, initialStoredProfile?.profileToken);
@@ -313,10 +321,12 @@ export function WizardContainer({
     ((d?: Record<string, number>, timedOut?: boolean) => Promise<void>) | null
   >(null);
 
-  // Synchronize 15-minute quiz timer with server cookie and auto-submit on expiry
+  // Synchronize 15-minute quiz timer with server cookie
   useEffect(() => {
     if (submissionReceipt) return;
     let cancelled = false;
+    let windowEndMs: number | null = null;
+    let serverOffsetMs = 0;
 
     const syncTimer = async () => {
       try {
@@ -325,9 +335,17 @@ export function WizardContainer({
         if (res.ok && !cancelled) {
           const data = (await res.json()) as {
             phase?: string;
+            serverNowMs?: number;
+            windowEndMs?: number;
             remainingSec?: number;
             quizStartedAtMs?: number | null;
           };
+          if (typeof data.serverNowMs === "number") {
+            serverOffsetMs = data.serverNowMs - Date.now();
+          }
+          if (typeof data.windowEndMs === "number") {
+            windowEndMs = data.windowEndMs;
+          }
           if (typeof data.remainingSec === "number") {
             deadlineMsRef.current = Date.now() + data.remainingSec * 1000;
             setSecondsLeft(data.remainingSec);
@@ -349,11 +367,16 @@ export function WizardContainer({
 
     const intervalId = window.setInterval(() => {
       if (cancelled) return;
-      const left = Math.max(0, Math.ceil((deadlineMsRef.current - Date.now()) / 1000));
+      const nowClient = Date.now();
+      const left = Math.max(0, Math.ceil((deadlineMsRef.current - nowClient) / 1000));
       setSecondsLeft(left);
       if (left <= 0) {
         sessionStorage.removeItem(storageKey);
-        setExpiredReason("timeout");
+        const isClosedByWindow =
+          previewMode !== "open" &&
+          windowEndMs !== null &&
+          nowClient + serverOffsetMs >= windowEndMs;
+        setExpiredReason(isClosedByWindow ? "closed" : "timeout");
       }
     }, 1000);
 
@@ -432,6 +455,7 @@ export function WizardContainer({
 
       if (!response.ok) {
         if (response.status === 409 && data.code === "ALREADY_SUBMITTED") {
+          markQuizCompletedOnDevice();
           sessionStorage.removeItem(storageKey);
           router.push("/thank-you");
           return;
@@ -470,7 +494,8 @@ export function WizardContainer({
       const consentedAt = data.consentedAt || new Date().toISOString();
       const tcChecksum = data.tcChecksum || "";
 
-      // Success: Clear draft, cache latest result locally, and set receipt
+      // Success: Lock device, clear draft, cache latest result locally, and redirect
+      markQuizCompletedOnDevice();
       sessionStorage.removeItem(storageKey);
       const activeProfileToken = profile?.profileToken ?? loadStoredProfile()?.profileToken;
       saveLatestResult(campaignSlug, {

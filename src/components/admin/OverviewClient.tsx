@@ -13,14 +13,16 @@ export interface AdminResultRow {
   college: string;
   sem: string;
   branch: string;
+  hasSubmitted: boolean;
   marks: number | null;
   totalQuestions: number | null;
   percentage: number | null;
-  completionSec: number;
+  completionSec: number | null;
   createdAt: string;
 }
 
-function formatDuration(sec: number): string {
+function formatDuration(sec: number | null): string {
+  if (sec === null || sec === undefined) return "N/A";
   if (sec < 60) return `${sec}s`;
   const m = Math.floor(sec / 60);
   const s = sec % 60;
@@ -64,17 +66,17 @@ export function OverviewClient({ rows }: { rows: AdminResultRow[] }) {
     });
   }, [rows, query, certificateOnly]);
 
-  const scoredRows = rows.filter((r) => r.marks !== null);
+  const completedRows = rows.filter((r) => r.hasSubmitted && r.marks !== null);
   const avgMarks =
-    scoredRows.length > 0
+    completedRows.length > 0
       ? (
-          scoredRows.reduce((sum, r) => sum + (r.marks ?? 0), 0) /
-          scoredRows.length
+          completedRows.reduce((sum, r) => sum + (r.marks ?? 0), 0) /
+          completedRows.length
         ).toFixed(1)
       : "—";
   const topMarks =
-    scoredRows.length > 0
-      ? Math.max(...scoredRows.map((r) => r.marks ?? 0))
+    completedRows.length > 0
+      ? Math.max(...completedRows.map((r) => r.marks ?? 0))
       : null;
 
   return (
@@ -89,7 +91,8 @@ export function OverviewClient({ rows }: { rows: AdminResultRow[] }) {
             Participant Information &amp; Marks
           </h1>
           <p className="text-xs sm:text-sm text-[#6A3F29] mt-1">
-            Total Submissions: <strong className="text-[#2B130B]">{rows.length}</strong>
+            Total Registered: <strong className="text-[#2B130B]">{rows.length}</strong>
+            {" · "}Completed Quiz: <strong className="text-[#2B130B]">{completedRows.length}</strong>
             {" · "}Avg Marks: <strong className="text-[#2B130B]">{avgMarks}</strong>
             {topMarks !== null && (
               <>
@@ -200,7 +203,7 @@ export function OverviewClient({ rows }: { rows: AdminResultRow[] }) {
                       {row.branch}
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap">
-                      {row.marks !== null ? (
+                      {row.hasSubmitted && row.marks !== null ? (
                         <div className="inline-flex items-center gap-1.5">
                           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#FCECE4] text-[#82180E] font-mono font-bold">
                             <span>
@@ -220,14 +223,22 @@ export function OverviewClient({ rows }: { rows: AdminResultRow[] }) {
                           )}
                         </div>
                       ) : (
-                        "—"
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F5F5F4] text-[#78716C] font-mono font-semibold text-[11px]">
+                          0 (N/A)
+                        </span>
                       )}
                     </td>
                     <td className="px-4 py-3 font-mono whitespace-nowrap text-[#6A3F29]">
                       {formatDuration(row.completionSec)}
                     </td>
                     <td className="px-4 py-3 font-mono whitespace-nowrap text-[#6A3F29]">
-                      {formatTimestamp(row.createdAt)}
+                      {row.hasSubmitted ? (
+                        formatTimestamp(row.createdAt)
+                      ) : (
+                        <span className="text-[#78716C]" title={`Registered ${formatTimestamp(row.createdAt)}`}>
+                          N/A ({formatTimestamp(row.createdAt)})
+                        </span>
+                      )}
                     </td>
                   </tr>
                   );

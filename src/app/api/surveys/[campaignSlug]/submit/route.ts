@@ -12,11 +12,14 @@ import {
   selectQuizSchemaForParticipant,
 } from "@/lib/gita-quiz-schema";
 import {
+  DEVICE_COMPLETED_COOKIE_NAME,
   getQuizWindowPhase,
   isQuizPreviewAllowed,
   QUIZ_WINDOW_END_MS,
   readQuizStartedAtFromRequest,
+  setDeviceCompletedCookie,
   SUBMISSION_GRACE_MS,
+  verifyDeviceCompletedToken,
 } from "@/lib/quiz-timing";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { extractGeoHeaders } from "@/lib/request-forensics";
@@ -47,7 +50,7 @@ export async function POST(
 
     // 1. Rate Limiting Protection (Per-user + IP after auth, plus generous shared-Wi-Fi IP ceiling)
     const clientIp = getClientIp(request);
-    const ipCeiling = checkRateLimit(`submit_ip_${clientIp}`, 180, 60_000);
+    const ipCeiling = checkRateLimit(`submit_ip_${clientIp}`, 1200, 60_000);
     if (!ipCeiling.allowed) {
       return NextResponse.json(
         {
@@ -162,6 +165,20 @@ export async function POST(
           code: "QUIZ_CLOSED",
         },
         { status: 403 }
+      );
+    }
+
+    const deviceDone = verifyDeviceCompletedToken(
+      request.cookies.get(DEVICE_COMPLETED_COOKIE_NAME)?.value
+    );
+    if (deviceDone) {
+      return NextResponse.json(
+        {
+          error:
+            "A quiz submission has already been recorded from this device. Only one attempt is allowed.",
+          code: "ALREADY_SUBMITTED",
+        },
+        { status: 409 }
       );
     }
 
@@ -349,8 +366,8 @@ export async function POST(
       );
     }
 
-    // 8. Return Verified Submission Receipt
-    return NextResponse.json(
+    // 8. Return Verified Submission Receipt + Set Same-Device Lock Cookie
+    const res = NextResponse.json(
       {
         success: true,
         message: "Survey response and verifiable consent logged successfully.",
@@ -362,6 +379,12 @@ export async function POST(
       },
       { status: 201 }
     );
+    setDeviceCompletedCookie(res, {
+      responseId: result.responseId,
+      profileId: authUser.id,
+      submittedAtMs: nowMs,
+    });
+    return res;
   } catch (error) {
     console.error("Survey submission processing error:", error);
     return NextResponse.json(

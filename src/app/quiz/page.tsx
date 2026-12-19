@@ -14,10 +14,12 @@ import {
 } from "@/lib/gita-quiz-schema";
 import {
   computeRemainingQuizSeconds,
+  DEVICE_COMPLETED_COOKIE_NAME,
   getQuizWindowPhase,
   isQuizPreviewAllowed,
   QUIZ_TIMER_COOKIE_NAME,
   QUIZ_WINDOW_START_MS,
+  verifyDeviceCompletedToken,
   verifyQuizTimerToken,
 } from "@/lib/quiz-timing";
 import { getAuthenticatedRespondent, serializeClientProfile } from "@/lib/respondent-auth";
@@ -64,6 +66,14 @@ export default async function QuizPage({ searchParams }: QuizPageProps) {
   const rawPreview = Array.isArray(searchParams?.preview)
     ? searchParams?.preview[0]
     : searchParams?.preview;
+
+  const deviceCompleted = Boolean(
+    verifyDeviceCompletedToken(cookies().get(DEVICE_COMPLETED_COOKIE_NAME)?.value)
+  );
+  if (deviceCompleted && !(allowPreview && rawPreview === "open")) {
+    redirect("/thank-you");
+  }
+
   const phase = getQuizWindowPhase(nowMs, rawPreview, allowPreview);
 
   if (phase === "waiting") {

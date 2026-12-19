@@ -13,11 +13,15 @@ import {
 import { extractAcceptLanguage, extractGeoHeaders } from "@/lib/request-forensics";
 import { ParticipantEntrySchema } from "@/lib/schema";
 import { GITA_QUIZ_SLUG } from "@/lib/gita-quiz-schema";
+import {
+  DEVICE_COMPLETED_COOKIE_NAME,
+  verifyDeviceCompletedToken,
+} from "@/lib/quiz-timing";
 
 export async function POST(request: NextRequest) {
   try {
     const clientIp = getClientIp(request);
-    const rateLimit = checkRateLimit(`participant_enter_${clientIp}`, 180, 60_000);
+    const rateLimit = checkRateLimit(`participant_enter_${clientIp}`, 1200, 60_000);
     if (!rateLimit.allowed) {
       return NextResponse.json(
         {
@@ -110,6 +114,20 @@ export async function POST(request: NextRequest) {
           select: { id: true },
         })
       : null;
+
+    const deviceDone = verifyDeviceCompletedToken(
+      request.cookies.get(DEVICE_COMPLETED_COOKIE_NAME)?.value
+    );
+    if (deviceDone && !existingEmailSubmission) {
+      return NextResponse.json(
+        {
+          error:
+            "This device has already been used to finish the quiz. Only one attempt per device is allowed.",
+          code: "DEVICE_ALREADY_SUBMITTED",
+        },
+        { status: 409 }
+      );
+    }
 
     const profile = existingEmailSubmission
       ? await db.respondentProfile.findUniqueOrThrow({

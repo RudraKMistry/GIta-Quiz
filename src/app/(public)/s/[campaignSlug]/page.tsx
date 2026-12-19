@@ -11,10 +11,12 @@ import { FestivalFooter } from "@/components/layout/FestivalFooter";
 import { WizardContainer } from "@/components/survey/WizardContainer";
 import {
   computeRemainingQuizSeconds,
+  DEVICE_COMPLETED_COOKIE_NAME,
   getQuizWindowPhase,
   isQuizPreviewAllowed,
   QUIZ_TIMER_COOKIE_NAME,
   QUIZ_WINDOW_START_MS,
+  verifyDeviceCompletedToken,
   verifyQuizTimerToken,
 } from "@/lib/quiz-timing";
 import {
@@ -65,6 +67,13 @@ export default async function SurveyPage({ params }: SurveyPageProps) {
   });
 
   if (existingSubmission) {
+    redirect("/thank-you");
+  }
+
+  const deviceCompleted = Boolean(
+    verifyDeviceCompletedToken(cookies().get(DEVICE_COMPLETED_COOKIE_NAME)?.value)
+  );
+  if (deviceCompleted) {
     redirect("/thank-you");
   }
 

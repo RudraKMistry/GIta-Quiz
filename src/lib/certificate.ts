@@ -34,13 +34,12 @@ export function isVgecCollege(college: string | null | undefined): boolean {
     return true;
   }
 
-  // Match full name ("Vishwakarma Government Engineering College" and common spelling variants)
+  // Match full name ("Vishwakarma Government Engineering College" and common spelling/typo variants)
   const hasVishwakarma = /\bvish[wv]akarma\b/.test(normalized);
-  const hasGov = /\b(gover?n?ment|govt|gov)\b/.test(normalized);
-  const hasEng = /\b(engineering|engg|eng)\b/.test(normalized);
-  const hasCollege = /\bcollege\b/.test(normalized);
+  const hasGov = /\b(gover?n?ment|govt?)\b/.test(normalized);
+  const hasEng = /\b(engineering|engg?)\b/.test(normalized);
 
-  return hasVishwakarma && hasGov && hasEng && hasCollege;
+  return hasVishwakarma && hasGov && hasEng;
 }
 
 export function isCertificateEligible(

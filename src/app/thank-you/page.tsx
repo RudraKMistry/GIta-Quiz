@@ -1,8 +1,13 @@
 import React from "react";
+import { cookies } from "next/headers";
 import Link from "next/link";
 import { BookOpen, CheckCircle2 } from "lucide-react";
 import { db } from "@/lib/db";
 import { getAuthenticatedRespondent } from "@/lib/respondent-auth";
+import {
+  DEVICE_COMPLETED_COOKIE_NAME,
+  verifyDeviceCompletedToken,
+} from "@/lib/quiz-timing";
 import { verifyShareToken } from "@/lib/share-token";
 import {
   GITA_QUIZ_SLUG,
@@ -13,6 +18,7 @@ import { isCertificateEligible, isVgecCollege } from "@/lib/certificate";
 import { calculatePsychometrics } from "@/lib/scoring";
 import { FestivalHeader } from "@/components/layout/FestivalHeader";
 import { FestivalFooter } from "@/components/layout/FestivalFooter";
+import { DeviceLockMarker } from "@/components/quiz/DeviceLockMarker";
 import { KendraVargCard } from "@/components/quiz/KendraVargCard";
 import { GitaScoreChart } from "@/components/survey/GitaScoreChart";
 import krishnaUpdesh from "@/assets/krishna-updesh.jpg";
@@ -34,10 +40,14 @@ export default async function ThankYouPage({ searchParams }: ThankYouPageProps) 
     : searchParams?.token;
 
   const verifiedResponseId = rawToken ? verifyShareToken(rawToken) : null;
+  const deviceDone = verifyDeviceCompletedToken(
+    cookies().get(DEVICE_COMPLETED_COOKIE_NAME)?.value
+  );
+  const lookupResponseId = verifiedResponseId || deviceDone?.responseId || null;
 
-  const responseRecord = verifiedResponseId
+  const responseRecord = lookupResponseId
     ? await db.response.findUnique({
-        where: { id: verifiedResponseId },
+        where: { id: lookupResponseId },
         select: {
           id: true,
           answersJson: true,
@@ -98,6 +108,7 @@ export default async function ThankYouPage({ searchParams }: ThankYouPageProps) 
 
   return (
     <div className="min-h-screen flex flex-col">
+      <DeviceLockMarker active={Boolean(responseRecord)} />
       <FestivalHeader
         subtitle="Completion · Score Summary & Review"
         rightSlot={

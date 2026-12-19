@@ -34,31 +34,43 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const rows = await db.response.findMany({
+    const profiles = await db.respondentProfile.findMany({
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
       select: {
         id: true,
-        respondentRef: true,
-        answersJson: true,
-        completionSec: true,
+        fullName: true,
+        phoneNumber: true,
+        email: true,
+        address: true,
+        college: true,
+        semester: true,
+        branch: true,
         createdAt: true,
-        campaign: {
-          select: {
-            schemaJson: true,
+        responses: {
+          where: {
+            campaign: { slug: GITA_QUIZ_SLUG },
           },
-        },
-        profile: {
+          orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+          take: 1,
           select: {
-            fullName: true,
-            phoneNumber: true,
-            email: true,
-            address: true,
-            college: true,
-            semester: true,
-            branch: true,
+            id: true,
+            answersJson: true,
+            completionSec: true,
+            createdAt: true,
+            campaign: {
+              select: {
+                schemaJson: true,
+              },
+            },
           },
         },
       },
+    });
+
+    const sortedProfiles = [...profiles].sort((a, b) => {
+      const aDate = a.responses[0]?.createdAt ?? a.createdAt;
+      const bDate = b.responses[0]?.createdAt ?? b.createdAt;
+      return bDate.getTime() - aDate.getTime();
     });
 
     const certificateOnly =
@@ -75,18 +87,49 @@ export async function GET(request: NextRequest) {
       "College",
       "Sem",
       "Branch",
+      "Quiz Status",
       "Marks",
       "Total Questions",
       "Percentage",
       "Certificate Eligible",
       "Time Taken (sec)",
+      "Registered At (UTC)",
       "Submitted At (UTC)",
     ];
 
     const csvLines: string[] = [headers.map(escapeCsvCell).join(",")];
     let exportedIndex = 0;
 
-    rows.forEach((row) => {
+    sortedProfiles.forEach((profile) => {
+      const row = profile.responses[0];
+
+      if (!row) {
+        if (certificateOnly || minPct > 0) {
+          return;
+        }
+        exportedIndex += 1;
+        const cells = [
+          exportedIndex,
+          profile.fullName || "",
+          profile.phoneNumber || "",
+          profile.email || "",
+          profile.address || "",
+          profile.college || "",
+          profile.semester || "",
+          profile.branch || "",
+          "Not Submitted",
+          0,
+          "N/A",
+          "N/A",
+          "No",
+          "N/A",
+          profile.createdAt.toISOString(),
+          "N/A",
+        ];
+        csvLines.push(cells.map(escapeCsvCell).join(","));
+        return;
+      }
+
       let answers: Record<string, unknown> = {};
       try {
         answers = JSON.parse(row.answersJson) as Record<string, unknown>;
@@ -106,7 +149,7 @@ export async function GET(request: NextRequest) {
         null;
 
       const accuracyPct = computed?.quizScore?.accuracyPct;
-      const eligible = isCertificateEligible(accuracyPct, row.profile?.college);
+      const eligible = isCertificateEligible(accuracyPct, profile.college);
 
       if (certificateOnly && !eligible) {
         return;
@@ -116,26 +159,27 @@ export async function GET(request: NextRequest) {
       }
 
       exportedIndex += 1;
-      const marks = computed?.quizScore?.correctCount ?? "";
-      const totalQuestions = computed?.quizScore?.totalQuestions ?? "";
-      const percentage = accuracyPct !== undefined ? `${accuracyPct}%` : "";
-      const certificateEligible =
-        accuracyPct !== undefined ? (eligible ? "Yes" : "No") : "";
+      const marks = computed?.quizScore?.correctCount ?? 0;
+      const totalQuestions = computed?.quizScore?.totalQuestions ?? 20;
+      const percentage = accuracyPct !== undefined ? `${accuracyPct}%` : "N/A";
+      const certificateEligible = eligible ? "Yes" : "No";
 
       const cells = [
         exportedIndex,
-        row.profile?.fullName || "",
-        row.profile?.phoneNumber || "",
-        row.profile?.email || "",
-        row.profile?.address || "",
-        row.profile?.college || "",
-        row.profile?.semester || "",
-        row.profile?.branch || "",
+        profile.fullName || "",
+        profile.phoneNumber || "",
+        profile.email || "",
+        profile.address || "",
+        profile.college || "",
+        profile.semester || "",
+        profile.branch || "",
+        "Completed",
         marks,
         totalQuestions,
         percentage,
         certificateEligible,
         row.completionSec,
+        profile.createdAt.toISOString(),
         row.createdAt.toISOString(),
       ];
 

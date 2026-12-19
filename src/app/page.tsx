@@ -1,8 +1,13 @@
 import React from "react";
+import { cookies } from "next/headers";
 import {
   getAuthenticatedRespondent,
   type AuthenticatedRespondent,
 } from "@/lib/respondent-auth";
+import {
+  DEVICE_COMPLETED_COOKIE_NAME,
+  verifyDeviceCompletedToken,
+} from "@/lib/quiz-timing";
 import { FestivalHeader } from "@/components/layout/FestivalHeader";
 import { FestivalFooter } from "@/components/layout/FestivalFooter";
 import { ParticipantEntryForm } from "@/components/entry/ParticipantEntryForm";
@@ -18,6 +23,17 @@ export default async function HomePage() {
   } catch (err) {
     console.warn("Homepage could not load saved participant session:", err);
     existing = null;
+  }
+
+  let deviceAlreadyCompleted = false;
+  try {
+    deviceAlreadyCompleted = Boolean(
+      verifyDeviceCompletedToken(
+        cookies().get(DEVICE_COMPLETED_COOKIE_NAME)?.value
+      )
+    );
+  } catch {
+    deviceAlreadyCompleted = false;
   }
 
   return (
@@ -70,6 +86,7 @@ export default async function HomePage() {
           {/* Registration Form Right on Desktop / Accessible cleanly */}
           <section id="reg-card" className="lg:col-span-6 lg:order-2 scroll-mt-4">
             <ParticipantEntryForm
+              deviceAlreadyCompleted={deviceAlreadyCompleted}
               initialValues={
                 existing
                   ? {

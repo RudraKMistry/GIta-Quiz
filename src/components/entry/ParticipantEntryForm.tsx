@@ -1,11 +1,14 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertCircle, ArrowRight, Loader2 } from "lucide-react";
+import { AlertCircle, ArrowRight, CheckCircle2, Loader2 } from "lucide-react";
+import { isQuizCompletedOnDevice, markQuizCompletedOnDevice } from "@/lib/device-lock";
 import { saveStoredProfile, UserProfile } from "@/lib/profile";
 
 interface ParticipantEntryFormProps {
+  deviceAlreadyCompleted?: boolean;
   initialValues?: {
     name?: string;
     number?: string;
@@ -19,6 +22,7 @@ interface ParticipantEntryFormProps {
 
 interface ApiResponse {
   error?: string;
+  code?: string;
   alreadySubmitted?: boolean;
   profile?: UserProfile;
   details?: {
@@ -26,8 +30,18 @@ interface ApiResponse {
   };
 }
 
-export function ParticipantEntryForm({ initialValues }: ParticipantEntryFormProps) {
+export function ParticipantEntryForm({
+  deviceAlreadyCompleted = false,
+  initialValues,
+}: ParticipantEntryFormProps) {
   const router = useRouter();
+  const [lockedOnDevice, setLockedOnDevice] = useState(deviceAlreadyCompleted);
+
+  useEffect(() => {
+    if (deviceAlreadyCompleted || isQuizCompletedOnDevice()) {
+      setLockedOnDevice(true);
+    }
+  }, [deviceAlreadyCompleted]);
 
   const [name, setName] = useState(initialValues?.name || "");
   const [number, setNumber] = useState(initialValues?.number || "");
@@ -95,6 +109,13 @@ export function ParticipantEntryForm({ initialValues }: ParticipantEntryFormProp
       const data = (await res.json().catch(() => ({}))) as ApiResponse;
 
       if (!res.ok) {
+        if (
+          res.status === 409 &&
+          (data.code === "DEVICE_ALREADY_SUBMITTED" || data.code === "ALREADY_SUBMITTED")
+        ) {
+          markQuizCompletedOnDevice();
+          setLockedOnDevice(true);
+        }
         if (data.details?.fieldErrors) {
           const mapped: Record<string, string> = {};
           for (const [key, msgs] of Object.entries(data.details.fieldErrors)) {
@@ -109,7 +130,13 @@ export function ParticipantEntryForm({ initialValues }: ParticipantEntryFormProp
         saveStoredProfile(data.profile, true);
       }
 
-      router.push(data.alreadySubmitted ? "/thank-you" : "/quiz");
+      if (data.alreadySubmitted) {
+        markQuizCompletedOnDevice();
+        router.push("/thank-you");
+        return;
+      }
+
+      router.push("/quiz");
     } catch (err: unknown) {
       setFormError(
         err instanceof Error ? err.message : "Network error. Please try again."
@@ -122,6 +149,33 @@ export function ParticipantEntryForm({ initialValues }: ParticipantEntryFormProp
     `w-full px-3.5 py-2.5 rounded-xl border bg-white text-base sm:text-sm text-charcoal-900 placeholder:text-charcoal-300 focus:outline-none focus:ring-2 focus:ring-terracotta/30 focus:border-primary transition-colors ${
       hasErr ? "border-red-600" : "border-border"
     }`;
+
+  if (lockedOnDevice) {
+    return (
+      <div className="vibe-card rounded-2xl sm:rounded-3xl overflow-hidden border-t-4 border-t-success p-6 sm:p-8 text-center space-y-4">
+        <div className="mx-auto h-12 w-12 rounded-full bg-success-soft text-success flex items-center justify-center">
+          <CheckCircle2 className="h-6 w-6" />
+        </div>
+        <div className="space-y-1.5">
+          <span className="inline-block px-3 py-0.5 rounded-full bg-success-soft text-success text-[11px] font-bold uppercase tracking-wider">
+            Submitted From This Device
+          </span>
+          <h2 className="font-serif text-xl sm:text-2xl font-bold text-charcoal-900">
+            Quiz Already Completed
+          </h2>
+          <p className="text-xs sm:text-sm text-charcoal-700 max-w-md mx-auto leading-relaxed">
+            Your submission from this device has already been recorded. Only one attempt per participant and device is permitted.
+          </p>
+        </div>
+        <div className="pt-1">
+          <Link href="/thank-you" className="btn-uthsav px-7 py-3 text-sm font-extrabold">
+            <span>View My Thank You Page</span>
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <form
