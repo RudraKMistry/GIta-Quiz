@@ -3,6 +3,12 @@ import { PrismaClient } from "@prisma/client";
 function resolveDatabaseUrl(rawUrl: string | undefined): string | undefined {
   if (!rawUrl) return undefined;
   let cleaned = rawUrl.trim();
+  if (cleaned.startsWith("DATABASE_URL=")) {
+    cleaned = cleaned.slice("DATABASE_URL=".length).trim();
+  }
+  if (cleaned.startsWith("psql ")) {
+    cleaned = cleaned.slice("psql ".length).trim();
+  }
   if (
     cleaned.length >= 2 &&
     ((cleaned.startsWith('"') && cleaned.endsWith('"')) ||
@@ -21,6 +27,10 @@ function resolveDatabaseUrl(rawUrl: string | undefined): string | undefined {
       }
       if (!url.searchParams.has("pool_timeout")) {
         url.searchParams.set("pool_timeout", "15");
+      }
+      // PgBouncer poolers on serverless environments can fail SCRAM channel binding
+      if (url.searchParams.has("channel_binding")) {
+        url.searchParams.delete("channel_binding");
       }
     }
     return url.toString();
